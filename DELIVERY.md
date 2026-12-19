@@ -1,6 +1,13 @@
-# Delivery report — AI-Portfolio (local)
+# Delivery report — AI-Portfolio
 
-**Status:** Complete locally. **Nothing public was changed.** No repository created, no deployment, no GitHub profile edit, no paid service or external AI key.
+**Status:** Built, tested, deployed and published with owner approval.
+
+- Live portfolio: https://sandeep-ai-portfolio.vercel.app
+- Source repository: https://github.com/sandii087/AI-Portfolio
+- GitHub profile README: https://github.com/sandii087/sandii087
+- GitHub profile website field: **pending** — the stored `gh` token lacks the `user` scope; owner completion of `gh auth refresh -h github.com -s user` is required, or set it manually at https://github.com/settings/profile.
+
+No paid services or external AI keys were activated.
 
 ## Delivered
 
@@ -31,20 +38,22 @@
 
 ## Honest limitations / remaining issues
 
-- **Not deployed.** The résumé portfolio link points to the existing live site `sandii087.github.io/developer-portfolio` so no placeholder appears. After deployment approval, change `site.portfolioUrl` in `src/content/site.ts`, regenerate the résumé with `../AI-Resume/build_resume.py`, and update the GitHub profile website field.
+- **GitHub profile website field not set yet** (token scope blocked). The profile README is live and links to the portfolio; only the profile "Website" metadata field remains. See the top of this file for the one-time auth step.
 - **No public repository for Sandy Mac AI Assistant.** Email-based source request is provided. No link was invented.
 - **PhysioMotion repository is private**; the live Vercel app is reachable and labelled. Some content is draft and explicitly not clinically validated; payment features are disabled test-mode scaffolding.
 - **DevHub live demo was unreachable** during verification. The public repository is linked; the demo is not presented as a working button.
-- **LinkedIn could not be independently verified** by automated fetch (HTTP 999 bot block); the URL is preserved from the original résumé and the existing live portfolio.
+- **LinkedIn could not be independently verified** by automated fetch (HTTP 999 bot block); the URL is preserved from the original résumé.
 - **Mercor verification URL returned 403 to the scripted link checker**, but a direct page fetch returned the full "Verified credential / Sandeep Yadav is Mercor-certified" content. The certificate image is included locally.
 - **OpenAI Academy credential pages are JS-rendered**; only the original résumé listing could be checked, not the displayed certificate body.
 - **"Ask Sandeep" is static FAQ mode**, not a model-backed assistant. This is intentional: no API key, no data exposure, deterministic answers, per-IP rate limit (in-memory, so per-instance rather than globally distributed).
 - **Playwright uses the local Google Chrome path** by default via `CHROME_PATH` / macOS default. Set `CHROME_PATH` for another machine.
 - **First-load JS on the homepage is ~420 kB** because Three.js/R3F is bundled. Acceptable locally; could be trimmed later by route-splitting the 3D scene.
 
-## Approval required before any public action
+## Approval status
 
-- Create/publish the `AI-Portfolio` GitHub repository under `sandii087`.
-- Deploy to a public host.
-- Change the GitHub profile README and website field.
-- Insert a new portfolio URL into PDF/DOCX and any paid/external service activation.
+- ✅ Create `AI-Portfolio` repository under `sandii087` — done.
+- ✅ Deploy publicly to Vercel — done.
+- ✅ Update GitHub profile README — done.
+- ✅ Insert the new portfolio URL into PDF/DOCX — done.
+- ⏳ GitHub profile website field — blocked by token scope; owner action needed.
+- No paid service or external AI key was activated.
