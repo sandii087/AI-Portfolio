@@ -1,12 +1,12 @@
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
+import About from "@/components/About";
 import Projects from "@/components/Projects";
 import EvaluationLab from "@/components/EvaluationLab";
 import Experience from "@/components/Experience";
 import CurrentWork from "@/components/CurrentWork";
 import Certifications from "@/components/Certifications";
 import EducationSkills from "@/components/EducationSkills";
-import AskSandeep from "@/components/AskSandeep";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
@@ -16,15 +16,15 @@ export default function Home() {
       <Nav />
       <main id="main">
         <Hero />
+        <About />
         <Projects />
-        <section id="lab" className="container-wide scroll-mt-24 py-24 sm:py-32">
+        <section id="lab" className="container-wide scroll-mt-28 py-20 sm:py-28">
           <EvaluationLab />
         </section>
         <Experience />
         <CurrentWork />
         <Certifications />
         <EducationSkills />
-        <AskSandeep />
         <Contact />
       </main>
       <Footer />

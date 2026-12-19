@@ -1,25 +1,28 @@
-import { site } from "@/content/site";
+import Link from "next/link";
+import { portfolio } from "@/content/portfolio";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-emerald-300/10 bg-ink-950">
-      <div className="container-wide flex flex-col gap-4 py-8 text-xs text-emerald-100/75 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {new Date().getFullYear()} {site.name}. Built locally with verified information only.
-        </p>
+    <footer className="border-t border-white/[0.07] bg-[#070a0b]">
+      <div className="container-wide flex flex-col gap-5 py-9 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p>
+            © {new Date().getFullYear()} {portfolio.name}. {portfolio.headline}.
+          </p>
+          <p className="mt-2">
+            {portfolio.email} · {portfolio.phone} · {portfolio.location}
+          </p>
+        </div>
         <div className="flex flex-wrap gap-5">
-          <a href={site.github} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-200">
+          <a href={portfolio.github} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-100">
             GitHub
           </a>
-          <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-200">
+          <a href={portfolio.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-100">
             LinkedIn
           </a>
-          <a href={site.resumePdf} download className="hover:text-emerald-200">
-            Résumé
-          </a>
-          <a href="#top" className="hover:text-emerald-200">
+          <Link href="/#top" className="hover:text-emerald-100">
             Back to top ↑
-          </a>
+          </Link>
         </div>
       </div>
     </footer>

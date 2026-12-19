@@ -2,19 +2,18 @@
   "name": "Sandeep Yadav",
   "brand": "Sandeep_yadav",
   "assistantSubtitle": "Sandeep's AI portfolio assistant",
-  "headline": "AI Evaluator & Quality Assurance",
+  "headline": "Software Engineer & Applied AI Developer",
   "lead": "I check whether AI agents did what they claimed, trace failures to the evidence, and turn those findings into tests.",
-  "summary": "B.Tech IT graduate working across AI evaluation and full-stack AI engineering. Contract review work at Mercor covered language quality, interactive widget testing and backend authorization analysis. Independent projects include a macOS desktop assistant with allowlisted actions, a 3D anatomy learning platform with validated viewer tools, and a developer collaboration workspace with opt-in AI drafting.",
+  "summary": "B.Tech IT graduate working across AI evaluation and full-stack AI engineering. Software development experience includes Python programming, SQL and relational databases, backend services, REST API integration, and full-stack application development. AI-powered software engineering with Agentic AI capabilities. Software testing and quality assurance with evidence-based analysis. Problem-solving and debugging across the full stack.",
   "location": "Varanasi, Uttar Pradesh, India",
   "email": "keeponn87@gmail.com",
   "phone": "+91 8004217248",
   "github": "https://github.com/sandii087",
   "linkedin": "https://www.linkedin.com/in/sandeep-yadav-321414229",
   "portfolioUrl": "https://sandeep-ai-portfolio.vercel.app",
-  "resumePdf": "/resume/AI_Evaluator_Resume.pdf",
-  "resumeDocx": "/resume/AI_Evaluator_Resume.docx",
-  "greeting": "Hi! I’m Sandeep’s AI assistant. Ask me about his Mercor work, Sandy, or a project he’s testing.",
-  "greetingLocal": "Portfolio search is ready. Ask about Mercor work, Sandy, credentials or current work.",
+  "resumePdf": "/resume/Sandeep_Yadav_Software_Engineer.pdf",
+  "greeting": "Hi! I'm Sandeep's AI assistant. Ask me about his Software Engineering work, Sandy, AI evaluation, or a project he's testing.",
+  "greetingLocal": "Portfolio search is ready. Ask about Software Engineering, AI evaluation, Sandy, credentials or current work.",
   "projects": [
     {
       "slug": "sandy-mac-ai-assistant",
@@ -52,7 +51,7 @@
         "Five Node.js test-runner tests, re-run locally with 5 passing and 0 failing",
         "Coverage: wake-phrase normalization, volume/mute, brightness/file/music parsing, shell-command rejection and multi-step plans"
       ],
-      "contribution": "Independent engineer — desktop app, command parser and safety boundaries",
+      "contribution": "Independent engineer \u2014 desktop app, command parser and safety boundaries",
       "outcome": "A menu-bar prototype with a global shortcut, tray controls and passing parser tests."
     },
     {
@@ -93,7 +92,7 @@
         "Playwright desktop and mobile e2e learning-flow specification",
         "Integration scripts for configuration and RLS probes"
       ],
-      "contribution": "Independent engineer — application, AI integration and QA",
+      "contribution": "Independent engineer \u2014 application, AI integration and QA",
       "outcome": "A publicly reachable learning prototype with validated tool dispatch and documented draft-content limits."
     },
     {
@@ -102,6 +101,7 @@
       "subtitle": "Developer collaboration workspace",
       "caseStudy": "https://sandeep-ai-portfolio.vercel.app/projects/devhub-ai",
       "repo": "https://github.com/sandii087/devhub-ai",
+      "launch": "https://devhub-ai-z6gw.onrender.com/",
       "problem": "Teams need one workspace for projects, tasks and discussion, with AI drafting that stays opt-in and bounded.",
       "solution": "A full-stack workspace with role-scoped projects and AI drafting controlled by explicit settings.",
       "tools": [
@@ -110,9 +110,9 @@
         "React"
       ],
       "qualityCheck": "AI drafting requests use store=false, no tools, bounded output and database quotas.",
-      "status": "Public repository; active development",
+      "status": "Public repository; deployed app verified reachable",
       "limitations": [
-        "A previously documented live demo was not reachable at verification time.",
+        "The public deployment at https://devhub-ai-z6gw.onrender.com was verified reachable (HTTP 200).",
         "The repository root also contains an unrelated analytics project; the DevHub application lives in devhub/.",
         "No RAG or autonomous agent behaviour is claimed."
       ],
@@ -146,22 +146,22 @@
     "assignments": [
       {
         "name": "Pyramid",
-        "heading": "Pyramid — language and annotation review",
+        "heading": "Pyramid \u2014 language and annotation review",
         "detail": "Assessed language, script, locale fit and annotation quality against review criteria."
       },
       {
         "name": "Goldfish",
-        "heading": "Goldfish — interactive widget testing",
+        "heading": "Goldfish \u2014 interactive widget testing",
         "detail": "Tested interactive widgets for correctness, responsiveness and usability on desktop and mobile."
       },
       {
         "name": "Odin",
-        "heading": "Odin — backend authorization review",
+        "heading": "Odin \u2014 backend authorization review",
         "detail": "Reviewed record ownership checks and documented evidence, uncertainty and recommendations."
       },
       {
         "name": "Dawn",
-        "heading": "Dawn — reviewer qualification",
+        "heading": "Dawn \u2014 reviewer qualification",
         "detail": "Reviewer onboarding and qualification for macOS workflow reviews only. No completed production assignment is claimed."
       }
     ],
@@ -203,7 +203,7 @@
       "featured": true
     },
     {
-      "title": "IBM — Databases and SQL for Data Science with Python",
+      "title": "IBM \u2014 Databases and SQL for Data Science with Python",
       "issuer": "IBM / Coursera",
       "date": "2026-03-18",
       "type": "Certificate",
@@ -234,7 +234,7 @@
   "education": {
     "degree": "B.Tech in Information Technology",
     "school": "Ajay Kumar Garg Engineering College, Ghaziabad",
-    "period": "2021–2025",
+    "period": "2021\u20132025",
     "score": "CGPA: 7.17/10"
   },
   "skillGroups": [
@@ -301,6 +301,26 @@
         "Git"
       ],
       "source": "#projects"
+    },
+    {
+      "title": "AI Agent Development",
+      "items": [
+        "Structured tool calling",
+        "Agent architecture",
+        "Command parsing",
+        "Electron automation"
+      ],
+      "source": "#projects"
+    },
+    {
+      "title": "AI Evaluation",
+      "items": [
+        "Rubric-based assessment",
+        "Evidence-based review",
+        "Tool execution validation",
+        "Safety boundaries"
+      ],
+      "source": "#lab"
     }
   ],
   "currentWork": {
@@ -340,7 +360,7 @@
         "what did",
         "work at"
       ],
-      "answer": "As an assistant, I can share that Sandeep did contract evaluation and technical review for Mercor in 2026: Pyramid — language, script, locale fit and annotation quality; Goldfish — widget correctness, responsiveness and usability; Odin — record-ownership review with evidence and uncertainty; Dawn — reviewer onboarding and qualification only. These were evaluation assignments, not products he developed.",
+      "answer": "As an assistant, I can share that Sandeep did contract evaluation and technical review for Mercor in 2026: Pyramid \u2014 language, script, locale fit and annotation quality; Goldfish \u2014 widget correctness, responsiveness and usability; Odin \u2014 record-ownership review with evidence and uncertainty; Dawn \u2014 reviewer onboarding and qualification only. These were evaluation assignments, not products he developed.",
       "source": "#work",
       "sourceLabel": "My Work"
     },
@@ -416,7 +436,7 @@
         "workspace",
         "drafting"
       ],
-      "answer": "As an assistant, I can say DevHub AI is a public repository with a React and FastAPI workspace: organizations, roles, projects, tasks, discussions, OIDC sessions and opt-in AI drafting with bounded output. A previously documented live demo was not reachable at verification time.",
+      "answer": "As an assistant, I can say DevHub AI is a React and FastAPI workspace: organizations, roles, projects, tasks, discussions, OIDC sessions and opt-in AI drafting with bounded output. The deployed application at devhub-ai-z6gw.onrender.com was verified reachable, and the source is at github.com/sandii087/devhub-ai.",
       "source": "https://github.com/sandii087/devhub-ai",
       "sourceLabel": "DevHub repository"
     },
@@ -445,7 +465,7 @@
         "cgpa",
         "qualification"
       ],
-      "answer": "As an assistant, I can confirm a B.Tech in Information Technology from Ajay Kumar Garg Engineering College, Ghaziabad, 2021–2025, CGPA 7.17/10.",
+      "answer": "As an assistant, I can confirm a B.Tech in Information Technology from Ajay Kumar Garg Engineering College, Ghaziabad, 2021\u20132025, CGPA 7.17/10.",
       "source": "#skills",
       "sourceLabel": "Education & skills"
     },
@@ -461,9 +481,37 @@
         "resume",
         "download"
       ],
-      "answer": "As an assistant, I can share that Sandeep can be reached at keeponn87@gmail.com. GitHub, LinkedIn, the live portfolio and downloadable résumé are linked in the contact section.",
+      "answer": "As an assistant, I can share that Sandeep can be reached at keeponn87@gmail.com. GitHub, LinkedIn, the live portfolio and downloadable r\u00e9sum\u00e9 are linked in the contact section.",
       "source": "#contact",
       "sourceLabel": "Contact"
+    },
+    {
+      "id": "software",
+      "keywords": [
+        "software",
+        "engineer",
+        "full-stack",
+        "backend",
+        "python",
+        "sql",
+        "api"
+      ],
+      "answer": "As an assistant, I can share that Sandeep works as a Software Engineer specializing in Full-Stack Development and Applied AI. Python programming with SQL and relational database expertise. Software development experience includes backend services, REST API integration, and full-stack application development. AI-powered software engineering with Agentic AI capabilities. Software testing and quality assurance with evidence-based analysis.",
+      "source": "#skills",
+      "sourceLabel": "Skills"
+    },
+    {
+      "id": "sandy-eng",
+      "keywords": [
+        "sandy",
+        "mac",
+        "desktop",
+        "finder",
+        "allowlist"
+      ],
+      "answer": "As an assistant, I can say Sandy Mac AI Assistant is a local Electron prototype that parses requests into typed, allowlisted actions such as opening apps, volume, screenshots, file search and notes. Five parser tests pass locally; they do not verify real macOS UI behaviour. Voice, vision and general autonomy are not implemented.",
+      "source": "https://sandeep-ai-portfolio.vercel.app/projects/sandy-mac-ai-assistant",
+      "sourceLabel": "Sandy case study"
     }
   ]
 }

@@ -15,18 +15,16 @@ export default function SectionHeading({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 1, y: 16 }}
+      initial={{ opacity: 1, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: 0.55 }}
       className={align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}
     >
       <p className="eyebrow">{eyebrow}</p>
       <h2 className="section-title mt-4">{title}</h2>
       {description && <p className="muted mt-5">{description}</p>}
-      <div
-        className={`hairline mt-7 ${align === "center" ? "mx-auto max-w-md" : "max-w-md"}`}
-      />
+      <div className={`hairline mt-7 ${align === "center" ? "mx-auto max-w-md" : "max-w-md"}`} />
     </motion.div>
   );
 }

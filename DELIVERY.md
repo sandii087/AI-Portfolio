@@ -16,7 +16,7 @@ No paid services or external AI keys were activated.
 3. **Functional 3D Evaluation Lab** — `/lab` and the homepage section. Six synthetic scenarios; verdicts computed by `src/lib/evaluation.ts`, with a deterministic WebGL scene and a CSS fallback when WebGL is unavailable.
 4. **Three verified case studies** — `/projects/physiomotion-ai`, `/projects/devhub-ai`, `/projects/sandy-mac-ai-assistant`, with real screenshots, caveats, and status labels.
 5. **Mercor experience + certificate** — Pyramid, Goldfish, Odin, and Dawn onboarding only; exact certificate title, verified URL, image, and ID.
-6. **ATS résumé** — `../AI-Resume/AI_Evaluator_Resume.pdf` (1 page, selectable text, 7 working hyperlinks) and `.docx` (editable, same content). Copies also in `public/resume/`.
+6. **Official résumé** — `public/resume/Sandeep_Yadav_Software_Engineer.pdf` (single official file, verified by SHA-256).
 7. **Tested links** — 6/6 external links reachable or explicitly bot-blocked (see below).
 8. **Deployment instructions** — `README.md`.
 9. **This honest report** and the private evidence checklist at `../AI-Resume/EVIDENCE_CHECKLIST.md`.

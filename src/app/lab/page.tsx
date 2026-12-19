@@ -5,33 +5,31 @@ import EvaluationLab from "@/components/EvaluationLab";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Agent Evaluation Lab",
+  title: "Evaluation Lab",
   description:
-    "Interactive, deterministic demonstration of AI agent evaluation: tool invocation, evidence, verdicts, and failure modes.",
+    "Inspect deterministic agent-evaluation verdicts: request, tool action, evidence and outcome.",
 };
 
 export default function LabPage() {
   return (
     <>
       <Nav />
-      <main id="main" className="relative min-h-screen pt-[72px]">
-        <div className="radial-glow pointer-events-none absolute inset-0 -top-32" />
-        <div className="grid-texture pointer-events-none absolute inset-0" />
+      <main id="main" className="relative min-h-screen pt-[76px]">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_10%,rgba(16,185,129,0.09),transparent_40%)]" />
         <div className="container-wide relative py-16 sm:py-20">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
               <p className="eyebrow">Interactive demonstration</p>
               <h1 className="section-title mt-4">Evaluation Lab</h1>
+              <p className="muted mt-5 max-w-2xl">
+                Six synthetic cases trace how an answer is checked against evidence. Verdicts come
+                from fixed rules, so the same scenario always produces the same result.
+              </p>
             </div>
             <Link href="/#lab" className="btn-ghost !py-2.5">
               ← Back to portfolio
             </Link>
           </div>
-          <p className="muted mt-6 max-w-2xl">
-            Six synthetic cases cover successful execution, unsupported claims, tool failure, wrong
-            conclusions, missing evidence, and unsafe tool invocation. The verdict is computed from a
-            rule trace, so every result is reproducible and unit-tested.
-          </p>
           <div className="mt-12">
             <EvaluationLab />
           </div>

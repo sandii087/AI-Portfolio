@@ -1,26 +1,37 @@
+import { readFileSync } from "node:fs";
+
+const data = JSON.parse(
+  readFileSync(new URL("../src/content/portfolio-data.json", import.meta.url), "utf8")
+);
+
 const links = [
-  ["GitHub", "https://github.com/sandii087"],
-  ["DevHub AI repo", "https://github.com/sandii087/devhub-ai"],
-  ["PhysioMotion live", "https://physiomotion-ai-nine.vercel.app"],
-  ["Mercor certificate verification", "https://work.mercor.com/learn/verify/MRC-2026-RPXCAHYD"],
-  ["Live portfolio", "https://sandeep-ai-portfolio.vercel.app"],
-  ["LinkedIn (may bot-block)", "https://www.linkedin.com/in/sandeep-yadav-321414229"],
+  ["Portfolio", data.portfolioUrl],
+  ["GitHub profile", data.github],
+  ...data.projects.map((project) => [`Case study: ${project.title}`, project.caseStudy]),
+  ...(data.projects.find((p) => p.slug === "physiomotion-ai")?.demo
+    ? [["PhysioMotion live demo", data.projects.find((p) => p.slug === "physiomotion-ai").demo]]
+    : []),
+  ...(data.projects.find((p) => p.slug === "devhub-ai")?.repo
+    ? [["DevHub repository", data.projects.find((p) => p.slug === "devhub-ai").repo]]
+    : []),
+  ...data.credentials.map((credential) => [`Credential: ${credential.title}`, credential.url]),
+  ["LinkedIn", data.linkedin],
 ];
 
 let failures = 0;
 for (const [label, url] of links) {
   try {
-    const res = await fetch(url, {
+    const response = await fetch(url, {
       method: "GET",
       redirect: "follow",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(20000),
       headers: { "User-Agent": "Mozilla/5.0 (link-check)" },
     });
-    const ok = res.ok || [403, 429, 999].includes(res.status);
-    console.log(`${ok ? "OK " : "BAD"}  ${String(res.status).padEnd(4)} ${label} — ${url}`);
+    const ok = response.ok || [403, 429, 999].includes(response.status);
+    console.log(`${ok ? "OK " : "BAD"}  ${String(response.status).padEnd(4)} ${label}`);
     if (!ok) failures++;
   } catch (error) {
-    console.log(`BAD  ---- ${label} — ${url} (${error.message})`);
+    console.log(`BAD  ---- ${label} (${error.message})`);
     failures++;
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeVerdict, evaluateScenario } from "../../src/lib/evaluation";
 import { evaluationScenarios } from "../../src/content/evaluation-scenarios";
-import { projects, certifications, education } from "../../src/content/site";
+import { portfolio, uniqueCredentials } from "../../src/content/portfolio";
 
 describe("deterministic verdict engine", () => {
   it.each(evaluationScenarios)("$id produces its expected verdict", (scenario) => {
@@ -34,25 +34,30 @@ describe("deterministic verdict engine", () => {
 });
 
 describe("verified content constraints", () => {
-  it("contains exactly three featured projects", () => {
-    expect(projects).toHaveLength(3);
+  it("contains exactly three featured projects in the required order", () => {
+    expect(portfolio.projects.map((p) => p.title)).toEqual([
+      "Sandy Mac AI Assistant",
+      "PhysioMotion AI",
+      "DevHub AI",
+    ]);
   });
 
-  it("does not fabricate a public link for the Sandy Mac assistant", () => {
-    const sandy = projects.find((p) => p.slug === "sandy-mac-ai-assistant")!;
-    expect(sandy.github).toBeUndefined();
-    expect(sandy.demo).toBeUndefined();
+  it("does not fabricate a source link for the Sandy Mac assistant or PhysioMotion", () => {
+    const sandy = portfolio.projects.find((p) => p.slug === "sandy-mac-ai-assistant")!;
+    const physio = portfolio.projects.find((p) => p.slug === "physiomotion-ai")!;
+    expect("repo" in sandy).toBe(false);
+    expect("repo" in physio).toBe(false);
   });
 
   it("uses the exact Mercor certificate title and id", () => {
-    const cert = certifications.find((c) => c.featured)!;
+    const cert = uniqueCredentials()[0];
     expect(cert.title).toBe("Introduction to Agents");
     expect(cert.issuer).toBe("Mercor");
-    expect(cert.id).toBe("MRC-2026-RPXCAHYD");
+    expect(cert.credentialId).toBe("MRC-2026-RPXCAHYD");
   });
 
-  it("keeps education to B.Tech only", () => {
-    expect(education.degree).toBe("B.Tech in Information Technology");
-    expect(JSON.stringify(education)).not.toMatch(/Class X|Class XII/);
+  it("keeps education to B.Tech only and omits the task count", () => {
+    expect(portfolio.education.degree).toBe("B.Tech in Information Technology");
+    expect(JSON.stringify(portfolio)).not.toMatch(/Class X|Class XII|230\+/);
   });
 });

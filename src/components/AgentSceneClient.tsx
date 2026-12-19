@@ -2,66 +2,22 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { agentNodes } from "@/components/AgentScene";
+import { traceStages, type TraceStage } from "@/content/trace";
 
 const AgentScene = dynamic(() => import("@/components/AgentScene"), {
   ssr: false,
-  loading: () => <ScenePlaceholder />,
+  loading: () => <div className="h-full w-full" />,
 });
 
-function ScenePlaceholder() {
-  return (
-    <div className="grid h-full w-full place-items-center">
-      <div className="h-24 w-24 animate-pulse rounded-full border border-emerald-300/30 bg-emerald-400/10 shadow-glow" />
-    </div>
-  );
-}
-
-function StaticScene({
-  selected,
-  onSelect,
-}: {
-  selected: string | null;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <div className="grid h-full w-full place-items-center p-6">
-      <div className="relative grid h-56 w-56 place-items-center rounded-full border border-emerald-300/20 bg-emerald-400/[0.04] shadow-glow">
-        <div className="h-16 w-16 rotate-45 rounded-2xl border border-emerald-300/40 bg-emerald-400/15" />
-        {agentNodes.map((node, i) => {
-          const angle = (i / agentNodes.length) * Math.PI * 2;
-          return (
-            <button
-              key={node.id}
-              type="button"
-              onClick={() => onSelect(node.id)}
-              className={`absolute flex h-12 w-12 items-center justify-center rounded-full text-[10px] font-semibold transition-all ${
-                selected === node.id
-                  ? "scale-110 bg-emerald-400 text-ink-950"
-                  : "bg-ink-800/90 text-emerald-200/80 hover:bg-emerald-400/20"
-              }`}
-              style={{
-                left: `calc(50% + ${Math.cos(angle) * 104}px - 24px)`,
-                top: `calc(50% + ${Math.sin(angle) * 104}px - 24px)`,
-              }}
-            >
-              {node.label.slice(0, 3)}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
+const COLORS = ["#a7f3d0", "#6ee7b7", "#fcd34d", "#fda4af"];
 
 export default function AgentSceneClient({
-  selected,
+  active,
   onSelect,
   paused,
 }: {
-  selected: string | null;
-  onSelect: (id: string) => void;
+  active: TraceStage["id"];
+  onSelect: (id: TraceStage["id"]) => void;
   paused: boolean;
 }) {
   const [webgl, setWebgl] = useState<boolean | null>(null);
@@ -75,19 +31,34 @@ export default function AgentSceneClient({
     }
   }, []);
 
-  return (
-    <div className="relative h-full w-full">
-      {webgl === null ? (
-        <ScenePlaceholder />
-      ) : webgl ? (
-        <AgentScene selected={selected} onSelect={onSelect} paused={paused} />
-      ) : (
-        <StaticScene selected={selected} onSelect={onSelect} />
-      )}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-10 bottom-6 h-px bg-gradient-to-r from-transparent via-emerald-300/20 to-transparent"
-      />
-    </div>
-  );
+  if (webgl === null) return <div className="h-full w-full" />;
+
+  if (!webgl) {
+    return (
+      <div className="grid h-full w-full place-items-center px-5">
+        <div className="relative h-52 w-52 rounded-full border border-white/10">
+          <div className="absolute inset-8 rounded-full border border-emerald-200/10" />
+          {traceStages.map((stage, index) => (
+            <button
+              key={stage.id}
+              type="button"
+              onClick={() => onSelect(stage.id)}
+              className={`absolute h-11 w-11 rounded-full text-[10px] font-semibold ${
+                active === stage.id ? "scale-110 text-[#07100c]" : "bg-[#0d1213] text-white/70"
+              }`}
+              style={{
+                backgroundColor: active === stage.id ? COLORS[index] : undefined,
+                left: `calc(50% + ${Math.cos((index / 4) * Math.PI * 2) * 92}px - 22px)`,
+                top: `calc(50% + ${Math.sin((index / 4) * Math.PI * 2) * 92}px - 22px)`,
+              }}
+            >
+              {stage.label.slice(0, 4)}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return <AgentScene active={active} onSelect={onSelect} paused={paused} />;
 }

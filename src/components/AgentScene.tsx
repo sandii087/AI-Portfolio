@@ -3,67 +3,46 @@
 import { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { traceStages, type TraceStage } from "@/content/trace";
 
-export type AgentNode = {
-  id: string;
-  label: string;
-  detail: string;
-  color: string;
-  radius: number;
-};
+const COLORS = ["#a7f3d0", "#6ee7b7", "#fcd34d", "#fda4af"];
 
-export const agentNodes: AgentNode[] = [
-  { id: "request", label: "Request", detail: "User intent enters the system", color: "#a7f3d0", radius: 3.0 },
-  { id: "agent", label: "Agent", detail: "Plans a bounded response", color: "#34d399", radius: 3.0 },
-  { id: "tool", label: "Tool", detail: "Allowlisted execution only", color: "#6ee7b7", radius: 3.0 },
-  { id: "evidence", label: "Evidence", detail: "Result captured and inspected", color: "#fcd34d", radius: 3.0 },
-  { id: "verdict", label: "Verdict", detail: "Deterministic, reproducible", color: "#fda4af", radius: 3.0 },
-  { id: "review", label: "Review", detail: "Human check when uncertain", color: "#93c5fd", radius: 3.0 },
-];
-
-function Orb({
-  node,
+function StageOrb({
+  stage,
   index,
-  selected,
+  active,
   onSelect,
   paused,
 }: {
-  node: AgentNode;
+  stage: TraceStage;
   index: number;
-  selected: string | null;
-  onSelect: (id: string) => void;
+  active: boolean;
+  onSelect: (id: TraceStage["id"]) => void;
   paused: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const mesh = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
-  const angle = (index / agentNodes.length) * Math.PI * 2;
+  const angle = (index / traceStages.length) * Math.PI * 2;
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     if (!group.current || paused) return;
     const t = state.clock.elapsedTime;
-    const a = angle + t * 0.18;
     group.current.position.set(
-      Math.cos(a) * node.radius,
-      Math.sin(a * 1.4 + index) * 0.85,
-      Math.sin(a) * node.radius * 0.55
+      Math.cos(angle + t * 0.15) * 2.7,
+      Math.sin(angle + t * 0.15) * 0.9,
+      Math.sin(angle + t * 0.15) * 1.2
     );
-    if (mesh.current) {
-      mesh.current.rotation.y += delta * 0.5;
-      const target = selected === node.id || hovered ? 1.45 : 1;
-      const s = THREE.MathUtils.lerp(mesh.current.scale.x, target, 0.12);
-      mesh.current.scale.setScalar(s);
-    }
+    if (mesh.current) mesh.current.rotation.y += 0.006;
   });
 
-  const isActive = selected === node.id || hovered;
-
+  const emphasised = active || hovered;
   return (
     <group ref={group}>
       <mesh
         ref={mesh}
-        onPointerOver={(e) => {
-          e.stopPropagation();
+        onPointerOver={(event) => {
+          event.stopPropagation();
           setHovered(true);
           document.body.style.cursor = "pointer";
         }}
@@ -71,128 +50,81 @@ function Orb({
           setHovered(false);
           document.body.style.cursor = "auto";
         }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect(node.id);
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect(stage.id);
         }}
       >
-        <icosahedronGeometry args={[0.42, isActive ? 2 : 1]} />
+        <icosahedronGeometry args={[emphasised ? 0.52 : 0.4, emphasised ? 2 : 1]} />
         <meshStandardMaterial
-          color={node.color}
-          emissive={node.color}
-          emissiveIntensity={isActive ? 1.6 : 0.55}
-          roughness={0.25}
-          metalness={0.35}
-          wireframe={isActive}
+          color={COLORS[index]}
+          emissive={COLORS[index]}
+          emissiveIntensity={emphasised ? 1.5 : 0.45}
+          roughness={0.3}
+          metalness={0.4}
+          wireframe={emphasised}
         />
       </mesh>
-      {isActive && (
-        <mesh>
-          <sphereGeometry args={[0.72, 16, 16]} />
-          <meshBasicMaterial color={node.color} transparent opacity={0.08} />
-        </mesh>
-      )}
     </group>
   );
 }
 
 function Core({ paused }: { paused: boolean }) {
-  const outer = useRef<THREE.Mesh>(null);
-  const inner = useRef<THREE.Mesh>(null);
-  useFrame((_, delta) => {
-    if (paused) return;
-    if (outer.current) {
-      outer.current.rotation.y += delta * 0.18;
-      outer.current.rotation.x += delta * 0.06;
-    }
-    if (inner.current) inner.current.rotation.y -= delta * 0.35;
+  const mesh = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    if (mesh.current && !paused) mesh.current.rotation.y += 0.004;
   });
   return (
-    <group>
-      <mesh ref={outer}>
-        <icosahedronGeometry args={[1.25, 1]} />
-        <meshStandardMaterial
-          color="#059669"
-          emissive="#10b981"
-          emissiveIntensity={0.75}
-          wireframe
-          transparent
-          opacity={0.55}
-        />
-      </mesh>
-      <mesh ref={inner}>
-        <octahedronGeometry args={[0.72, 0]} />
-        <meshStandardMaterial
-          color="#34d399"
-          emissive="#34d399"
-          emissiveIntensity={1.3}
-          roughness={0.2}
-          metalness={0.6}
-        />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[1.75, 32, 32]} />
-        <meshBasicMaterial color="#10b981" transparent opacity={0.035} />
-      </mesh>
-    </group>
-  );
-}
-
-function OrbitRings({ paused }: { paused: boolean }) {
-  const group = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    if (group.current && !paused) group.current.rotation.z += delta * 0.05;
-  });
-  return (
-    <group ref={group} rotation={[Math.PI / 2.6, 0, 0]}>
-      {[2.1, 2.65, 3.2].map((r) => (
-        <mesh key={r}>
-          <torusGeometry args={[r, 0.006, 6, 96]} />
-          <meshBasicMaterial color="#34d399" transparent opacity={0.22} />
-        </mesh>
-      ))}
-    </group>
+    <mesh ref={mesh}>
+      <octahedronGeometry args={[0.85, 0]} />
+      <meshStandardMaterial
+        color="#34d399"
+        emissive="#10b981"
+        emissiveIntensity={0.9}
+        roughness={0.25}
+        metalness={0.5}
+        wireframe
+      />
+    </mesh>
   );
 }
 
 export default function AgentScene({
-  selected,
+  active,
   onSelect,
   paused,
 }: {
-  selected: string | null;
-  onSelect: (id: string) => void;
+  active: TraceStage["id"];
+  onSelect: (id: TraceStage["id"]) => void;
   paused: boolean;
 }) {
   const dust = useMemo(() => {
-    const positions = new Float32Array(220 * 3);
-    for (let i = 0; i < 220; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 11;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 6;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+    const positions = new Float32Array(160 * 3);
+    for (let i = 0; i < 160; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 8;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 4;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 4;
     }
     return positions;
   }, []);
 
   return (
     <Canvas
-      camera={{ position: [0, 0.4, 8.6], fov: 45 }}
-      dpr={[1, 1.75]}
+      camera={{ position: [0, 0, 7], fov: 48 }}
+      dpr={[1, 1.6]}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       role="img"
-      aria-label="Interactive 3D visualisation of an AI evaluation pipeline"
+      aria-label="Four-stage trace: request, action, evidence and verdict"
     >
-      <ambientLight intensity={1.1} />
-      <pointLight position={[4, 5, 5]} intensity={45} color="#34d399" />
-      <pointLight position={[-5, -3, 3]} intensity={22} color="#0ea5e9" />
-      <OrbitRings paused={paused} />
+      <ambientLight intensity={1.2} />
+      <pointLight position={[3, 4, 5]} intensity={35} color="#6ee7b7" />
       <Core paused={paused} />
-      {agentNodes.map((node, index) => (
-        <Orb
-          key={node.id}
-          node={node}
+      {traceStages.map((stage, index) => (
+        <StageOrb
+          key={stage.id}
+          stage={stage}
           index={index}
-          selected={selected}
+          active={active === stage.id}
           onSelect={onSelect}
           paused={paused}
         />
@@ -201,7 +133,7 @@ export default function AgentScene({
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[dust, 3]} />
         </bufferGeometry>
-        <pointsMaterial color="#6ee7b7" size={0.018} transparent opacity={0.45} />
+        <pointsMaterial color="#a7f3d0" size={0.016} transparent opacity={0.4} />
       </points>
     </Canvas>
   );

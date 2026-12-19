@@ -49,9 +49,6 @@ export default function About() {
             <a href="#work" className="btn-ghost !py-2.5">
               See evaluation work
             </a>
-            <a href={portfolio.resumePdf} download className="btn-ghost !py-2.5">
-              Download résumé
-            </a>
           </div>
         </div>
       </div>

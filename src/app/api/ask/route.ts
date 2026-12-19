@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { answerQuestion } from "@/content/faq";
+import { answerQuestion } from "@/lib/assistant";
 
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 20;
@@ -18,16 +18,21 @@ function rateLimited(key: string): boolean {
 
 export async function POST(request: Request) {
   let question = "";
+  let previousTopicId: string | null = null;
   try {
-    const body = (await request.json()) as { question?: unknown };
+    const body = (await request.json()) as {
+      question?: unknown;
+      previousTopicId?: unknown;
+    };
     if (typeof body.question === "string") question = body.question.trim();
+    if (typeof body.previousTopicId === "string") previousTopicId = body.previousTopicId;
   } catch {
-    return NextResponse.json({ answer: "Invalid request." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
   if (!question || question.length > 280) {
     return NextResponse.json(
-      { answer: "Please ask a question between 1 and 280 characters." },
+      { error: "Please ask a question between 1 and 280 characters." },
       { status: 400 }
     );
   }
@@ -38,11 +43,15 @@ export async function POST(request: Request) {
     "local";
   if (rateLimited(ip)) {
     return NextResponse.json(
-      { answer: "Rate limit reached. Please try again in a minute or email keeponn87@gmail.com." },
+      {
+        error:
+          "Rate limit reached. Please try again shortly or email keeponn87@gmail.com.",
+      },
       { status: 429 }
     );
   }
 
-  // Static FAQ mode: no model, no key, no personal or unpublished data.
-  return NextResponse.json({ answer: answerQuestion(question) });
+  // No portfolio-specific AI provider is configured. Answers come only from
+  // vetted public portfolio data; no conversation text is stored.
+  return NextResponse.json(answerQuestion(question, previousTopicId));
 }

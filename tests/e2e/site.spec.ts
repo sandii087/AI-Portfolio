@@ -5,7 +5,7 @@ const FORBIDDEN = ["230+", "github.io", "Class XII", "awaiting deployment approv
 test("homepage has one headline, two primary actions and no stale copy", async ({ page }) => {
   await page.goto("/");
   const heading = page.getByRole("heading", { level: 1 });
-  await expect(heading).toHaveText("AI Evaluator & Quality Assurance");
+  await expect(heading).toHaveText("Software Engineer & Applied AI Developer");
   await expect(page.locator("#top").getByText(/I check whether AI agents did what they claimed/)).toBeVisible();
   await expect(page.getByRole("link", { name: /See my work/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /Try the Evaluation Lab/i })).toBeVisible();
@@ -57,8 +57,8 @@ test("hero trace advances to a verdict with corrected response and lab link", as
 
 test("assistant greets, answers, closes with Escape and resets on full reload", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText(/Hi! I\u2019m Sandeep\u2019s AI assistant/)).toBeVisible({ timeout: 4000 });
-  await expect(page.getByText("Portfolio search")).toBeVisible();
+  await expect(page.getByText(/Hi! I['’]m Sandeep['’]s AI assistant/)).toBeVisible({ timeout: 4000 });
+  await expect(page.getByText(/Portfolio search/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Open Sandeep_yadav assistant/i })).toBeVisible();
 
   await page.getByRole("button", { name: /Open Sandeep_yadav assistant/i }).click();
@@ -69,7 +69,7 @@ test("assistant greets, answers, closes with Escape and resets on full reload", 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /Open Sandeep_yadav assistant/i })).toBeFocused();
   await page.reload();
-  await expect(page.getByText(/Hi! I’m Sandeep’s AI assistant/)).toBeVisible({ timeout: 4000 });
+  await expect(page.getByText(/Hi! I['’]m Sandeep['’]s AI assistant/)).toBeVisible({ timeout: 4000 });
 });
 
 test("case studies are public and do not invent private source links", async ({ page }) => {
@@ -87,12 +87,10 @@ test("case studies are public and do not invent private source links", async ({ 
   );
 });
 
-test("résumé downloads resolve", async ({ request }) => {
-  for (const path of ["/resume/AI_Evaluator_Resume.pdf", "/resume/AI_Evaluator_Resume.docx"]) {
-    const response = await request.get(path);
-    expect(response.status()).toBe(200);
-    expect((await response.body()).byteLength).toBeGreaterThan(1000);
-  }
+test("résumé download resolves", async ({ request }) => {
+  const response = await request.get("/resume/Sandeep_Yadav_Software_Engineer.pdf");
+  expect(response.status()).toBe(200);
+  expect((await response.body()).byteLength).toBeGreaterThan(1000);
 });
 
 test("navigation to home sections works from lab and case studies", async ({ page }) => {

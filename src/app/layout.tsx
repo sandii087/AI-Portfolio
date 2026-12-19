@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import { site } from "@/content/site";
+import { portfolio, verifiedCredentialCount } from "@/content/portfolio";
+import Assistant from "@/components/Assistant";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
@@ -17,38 +13,39 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: `${site.name} — AI Evaluator & Full-Stack AI Engineer`,
-    template: `%s | ${site.name}`,
+    default: `${portfolio.name} — ${portfolio.headline}`,
+    template: `%s | ${portfolio.name}`,
   },
-  description: site.summary,
+  description: portfolio.lead,
   keywords: [
     "AI Evaluator",
     "AI Quality Assurance",
     "LLM Evaluation",
     "Agent Evaluation",
-    "Full-Stack AI Engineer",
     "Sandeep Yadav",
   ],
-  authors: [{ name: site.name }],
+  authors: [{ name: portfolio.name }],
   openGraph: {
-    title: `${site.name} — AI Evaluator & Full-Stack AI Engineer`,
-    description: site.headline,
+    title: `${portfolio.name} — ${portfolio.headline}`,
+    description: portfolio.lead,
     type: "website",
+    url: portfolio.portfolioUrl,
   },
   robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className="min-h-screen bg-ink-950 font-sans antialiased">
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`} data-verified-credentials={verifiedCredentialCount}>
+      <body className="min-h-screen bg-[#070a0b] font-sans antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-emerald-400 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-950"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-emerald-300 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#07100c]"
         >
           Skip to content
         </a>
         {children}
+        <Assistant />
       </body>
     </html>
   );
