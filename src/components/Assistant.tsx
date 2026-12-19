@@ -181,8 +181,20 @@ export default function Assistant() {
                         : "max-w-[95%] rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3"
                     }
                   >
-                    <p className="font-mono text-[9px] uppercase tracking-widest text-white/55">
+                    <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-widest text-white/55">
                       {message.role === "user" ? "you" : "assistant"}
+                      {message.role === "assistant" && message.mode && (
+                        <span
+                          className={
+                            "rounded-full border px-1.5 py-0.5 tracking-normal " +
+                            (message.mode === "gemini"
+                              ? "border-emerald-300/40 text-emerald-200/80"
+                              : "border-white/15 text-white/45")
+                          }
+                        >
+                          {message.mode === "gemini" ? `gemini · ${message.model ?? "live"}` : "local search"}
+                        </span>
+                      )}
                     </p>
                     <p className="mt-1 text-xs leading-6 text-white/80">{message.text}</p>
                     {message.source && (
