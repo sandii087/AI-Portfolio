@@ -1,56 +1,48 @@
-import Image from "next/image";
 import { portfolio } from "@/content/portfolio";
 import SectionHeading from "@/components/SectionHeading";
+import TiltPortrait from "@/components/TiltPortrait";
 
 export default function About() {
   return (
     <section id="about" className="container-wide scroll-mt-28 py-20 sm:py-28">
       <SectionHeading
-        eyebrow="About"
-        title="Evaluation is an engineering discipline"
+        eyebrow="01 // about"
+        title="Engineering-first, evidence-backed."
         description="A short introduction, then the work that supports it."
       />
-      <div className="mt-12 grid items-center gap-10 lg:grid-cols-[0.42fr_0.58fr] lg:gap-16">
-        <figure className="glass overflow-hidden rounded-3xl">
-          <div className="relative aspect-[4/5] w-full bg-[#0d1213]">
-            <Image
-              src="/portrait/sandeep-yadav.webp"
-              alt="Sandeep Yadav in a dark professional jacket, glasses, natural features preserved"
-              fill
-              sizes="(max-width: 1024px) 100vw, 38vw"
-              className="object-cover object-top"
-              // Remove exif metadata in production via next/image optimization
-            />
-          </div>
-          <figcaption className="px-5 py-4 text-xs text-white/70">
-            {portfolio.name} · {portfolio.location}
-          </figcaption>
-        </figure>
-
+      <div className="mt-12 grid items-start gap-12 lg:grid-cols-[1fr_300px] lg:gap-16">
         <div>
-          <p className="text-lg leading-9 text-white/75">{portfolio.lead}</p>
-          <p className="mt-6 text-sm leading-8 text-white/70">{portfolio.summary}</p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <p className="text-lg leading-9 text-white/80">{portfolio.lead}</p>
+          <p className="mt-6 max-w-2xl text-sm leading-8 text-white/65">{portfolio.summary}</p>
+
+          <div className="mt-9 grid gap-4 sm:grid-cols-2">
             <div className="glass-soft rounded-2xl p-5">
-              <p className="eyebrow">Approach</p>
+              <p className="eyebrow">Technical experience</p>
               <p className="mt-3 text-sm leading-7 text-white/70">
-                Start with the evidence, separate what happened from what was claimed, and make the
-                result reproducible.
+                Full-stack development across Python and TypeScript: FastAPI and Node services,
+                React interfaces, REST APIs, relational databases and container-ready deployments.
               </p>
             </div>
             <div className="glass-soft rounded-2xl p-5">
-              <p className="eyebrow">Current focus</p>
+              <p className="eyebrow">Current interests</p>
               <p className="mt-3 text-sm leading-7 text-white/70">
-                Tool boundaries, deterministic verdicts and turning review findings into tests.
+                Agentic systems with bounded tool use, deterministic evaluation, and turning
+                review findings into reproducible tests.
               </p>
             </div>
           </div>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <a href="#work" className="btn-ghost !py-2.5">
-              See evaluation work
-            </a>
+
+          <div className="mt-6 glass-soft rounded-2xl p-5">
+            <p className="eyebrow">Education &amp; achievements</p>
+            <ul className="mt-3 space-y-2 text-sm leading-7 text-white/70">
+              <li>B.Tech in Information Technology · Ajay Kumar Garg Engineering College, Ghaziabad · 2021–2025</li>
+              <li>Verified credentials from Mercor, OpenAI Academy and IBM (see Credentials)</li>
+              <li>AI evaluation and quality assurance at Mercor</li>
+            </ul>
           </div>
         </div>
+
+        <TiltPortrait caption={`${portfolio.name} · ${portfolio.location}`} />
       </div>
     </section>
   );

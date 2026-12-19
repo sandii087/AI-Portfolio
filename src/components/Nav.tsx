@@ -6,13 +6,13 @@ import { motion } from "framer-motion";
 import { portfolio } from "@/content/portfolio";
 
 const links = [
-  { href: "/#projects", label: "Featured projects" },
-  { href: "/#work", label: "My Work" },
-  { href: "/lab", label: "Evaluation Lab" },
-  { href: "/#current", label: "Current work" },
-  { href: "/#credentials", label: "Credentials" },
-  { href: "/#skills", label: "Skills" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/#about", label: "about", index: "01" },
+  { href: "/#work", label: "experience", index: "02" },
+  { href: "/#projects", label: "projects", index: "03" },
+  { href: "/lab", label: "evaluation lab", index: "04" },
+  { href: "/#stack", label: "stack", index: "05" },
+  { href: "/#credentials", label: "credentials", index: "06" },
+  { href: "/#contact", label: "contact", index: "07" },
 ];
 
 export default function Nav() {
@@ -49,9 +49,9 @@ export default function Nav() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-full px-3 py-2 text-[12.5px] font-medium text-white/70 transition-colors hover:bg-emerald-300/[0.08] hover:text-emerald-100"
+              className="rounded-full px-3 py-2 font-mono text-[11.5px] font-medium text-white/70 transition-colors hover:bg-emerald-300/[0.08] hover:text-emerald-100"
             >
-              {link.label}
+              <span className="text-emerald-200/70">{link.index}.</span> {link.label}
             </a>
           ))}
         </div>

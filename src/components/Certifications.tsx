@@ -1,4 +1,4 @@
-import { portfolio, uniqueCredentials, verifiedCredentialCount } from "@/content/portfolio";
+import { uniqueCredentials, verifiedCredentialCount } from "@/content/portfolio";
 import SectionHeading from "@/components/SectionHeading";
 
 function formatDate(value: string) {
@@ -15,18 +15,6 @@ export default function Certifications() {
 
   const featuredCredentials = credentials.filter((c) => c.featured);
   const additionalCredentials = credentials.filter((c) => !c.featured);
-
-  // All 6 credential cards - featured first, then additional
-  const allCards = [
-    ...featuredCredentials.map((c) => ({
-      ...c,
-      style: "featured",
-    })),
-    ...additionalCredentials.map((c) => ({
-      ...c,
-      style: "additional",
-    })),
-  ];
 
   const credentialCard = (credential: typeof credentials[0]) => (
     <div

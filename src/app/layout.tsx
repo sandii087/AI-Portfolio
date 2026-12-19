@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { portfolio, verifiedCredentialCount } from "@/content/portfolio";
 import Assistant from "@/components/Assistant";
+import CursorGlow from "@/components/CursorGlow";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const spaceGrotesk = Space_Grotesk({
@@ -18,11 +19,14 @@ export const metadata: Metadata = {
   },
   description: portfolio.lead,
   keywords: [
-    "AI Evaluator",
-    "AI Quality Assurance",
-    "LLM Evaluation",
-    "Agent Evaluation",
     "Sandeep Yadav",
+    "Software Engineer",
+    "Full-Stack Developer",
+    "Applied AI",
+    "AI Agents",
+    "Python",
+    "React",
+    "AI Evaluation",
   ],
   authors: [{ name: portfolio.name }],
   openGraph: {
@@ -32,6 +36,7 @@ export const metadata: Metadata = {
     url: portfolio.portfolioUrl,
   },
   robots: { index: true, follow: true },
+  icons: { icon: "/images/sandeep-avatar.webp" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -45,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <CursorGlow />
         <Assistant />
       </body>
     </html>

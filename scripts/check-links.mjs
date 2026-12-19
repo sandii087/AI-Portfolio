@@ -14,6 +14,9 @@ const links = [
   ...(data.projects.find((p) => p.slug === "devhub-ai")?.repo
     ? [["DevHub repository", data.projects.find((p) => p.slug === "devhub-ai").repo]]
     : []),
+  ...(data.projects.find((p) => p.slug === "devhub-ai")?.launch
+    ? [["DevHub live app", data.projects.find((p) => p.slug === "devhub-ai").launch]]
+    : []),
   ...data.credentials.map((credential) => [`Credential: ${credential.title}`, credential.url]),
   ["LinkedIn", data.linkedin],
 ];
@@ -24,7 +27,7 @@ for (const [label, url] of links) {
     const response = await fetch(url, {
       method: "GET",
       redirect: "follow",
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(45000),
       headers: { "User-Agent": "Mozilla/5.0 (link-check)" },
     });
     const ok = response.ok || [403, 429, 999].includes(response.status);
