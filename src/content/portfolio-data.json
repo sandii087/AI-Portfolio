@@ -1,0 +1,469 @@
+{
+  "name": "Sandeep Yadav",
+  "brand": "Sandeep_yadav",
+  "assistantSubtitle": "Sandeep's AI portfolio assistant",
+  "headline": "AI Evaluator & Quality Assurance",
+  "lead": "I check whether AI agents did what they claimed, trace failures to the evidence, and turn those findings into tests.",
+  "summary": "B.Tech IT graduate working across AI evaluation and full-stack AI engineering. Contract review work at Mercor covered language quality, interactive widget testing and backend authorization analysis. Independent projects include a macOS desktop assistant with allowlisted actions, a 3D anatomy learning platform with validated viewer tools, and a developer collaboration workspace with opt-in AI drafting.",
+  "location": "Varanasi, Uttar Pradesh, India",
+  "email": "keeponn87@gmail.com",
+  "phone": "+91 8004217248",
+  "github": "https://github.com/sandii087",
+  "linkedin": "https://www.linkedin.com/in/sandeep-yadav-321414229",
+  "portfolioUrl": "https://sandeep-ai-portfolio.vercel.app",
+  "resumePdf": "/resume/AI_Evaluator_Resume.pdf",
+  "resumeDocx": "/resume/AI_Evaluator_Resume.docx",
+  "greeting": "Hi! I’m Sandeep’s AI assistant. Ask me about his Mercor work, Sandy, or a project he’s testing.",
+  "greetingLocal": "Portfolio search is ready. Ask about Mercor work, Sandy, credentials or current work.",
+  "projects": [
+    {
+      "slug": "sandy-mac-ai-assistant",
+      "title": "Sandy Mac AI Assistant",
+      "subtitle": "Desktop agent with allowlisted actions",
+      "caseStudy": "https://sandeep-ai-portfolio.vercel.app/projects/sandy-mac-ai-assistant",
+      "problem": "Desktop automation should turn a request into a small, inspectable set of safe actions rather than run arbitrary commands.",
+      "solution": "An Electron menu-bar app parses natural language into typed plans and executes only allowlisted macOS actions.",
+      "tools": [
+        "Electron 45",
+        "JavaScript",
+        "Node.js test runner"
+      ],
+      "qualityCheck": "Five parser/boundary tests pass locally; these check text parsing, not real macOS UI behaviour.",
+      "status": "Working local prototype",
+      "limitations": [
+        "No public repository; source is available on request.",
+        "Parser tests are not device or permission tests.",
+        "Rival/Inworld adapters require user-provided credentials and are not verified end to end.",
+        "Voice, vision and general autonomy are not implemented."
+      ],
+      "architecture": [
+        "Electron main process with an isolated renderer (contextIsolation, sandbox, no nodeIntegration) and a frozen contextBridge API",
+        "Typed command parser producing single- or multi-step plans",
+        "Fixed macOS binaries invoked through execFile with argument arrays, never a shell",
+        "Optional Rival/Inworld HTTP adapters gated behind user-supplied credentials"
+      ],
+      "features": [
+        "Allowlisted actions for apps, websites, volume, brightness, screenshots, file search, notes, time and text-only Ask AI",
+        "Request parsing into typed plans with a five-step cap",
+        "Screenshots written to a temporary directory and cleaned up after use",
+        "File search capped at 12 results; only a user-selected result can be opened"
+      ],
+      "testing": [
+        "Five Node.js test-runner tests, re-run locally with 5 passing and 0 failing",
+        "Coverage: wake-phrase normalization, volume/mute, brightness/file/music parsing, shell-command rejection and multi-step plans"
+      ],
+      "contribution": "Independent engineer — desktop app, command parser and safety boundaries",
+      "outcome": "A menu-bar prototype with a global shortcut, tray controls and passing parser tests."
+    },
+    {
+      "slug": "physiomotion-ai",
+      "title": "PhysioMotion AI",
+      "subtitle": "Interactive 3D anatomy learning",
+      "caseStudy": "https://sandeep-ai-portfolio.vercel.app/projects/physiomotion-ai",
+      "demo": "https://physiomotion-ai-nine.vercel.app",
+      "problem": "Learners need to connect an AI explanation with what a 3D anatomy viewer actually shows, without unsafe model-driven actions.",
+      "solution": "A Next.js learning app with a licensed anatomy model and a validated, allowlisted viewer-tool protocol.",
+      "tools": [
+        "Next.js",
+        "Three.js / R3F",
+        "Supabase"
+      ],
+      "qualityCheck": "Tool requests are validated against enums, structure IDs, joint IDs, motion slugs and bounded numeric ranges.",
+      "status": "Educational prototype",
+      "limitations": [
+        "Source repository is private; no public source link.",
+        "Movement content is draft; illustrations are not animations and are not professionally reviewed.",
+        "Payment features are disabled test-mode scaffolding.",
+        "No RAG or autonomous agent capability is claimed."
+      ],
+      "architecture": [
+        "Next.js App Router with React and TypeScript",
+        "Three.js / React Three Fiber viewer using a licensed anatomy GLB",
+        "Supabase Auth with row-level-security-scoped persistence",
+        "Server-only AI provider routing and a validated viewer-tool protocol"
+      ],
+      "features": [
+        "3D viewer with 151 licensed structures (CC BY-SA 4.0)",
+        "Draft movement library, study planner, flashcards and progress tracking",
+        "Streaming AI study partner with server-side provider routing",
+        "16 allowlisted viewer actions with strict validation"
+      ],
+      "testing": [
+        "Vitest unit tests for viewer state, tool validation, movements, quiz, flashcards and entitlements",
+        "Playwright desktop and mobile e2e learning-flow specification",
+        "Integration scripts for configuration and RLS probes"
+      ],
+      "contribution": "Independent engineer — application, AI integration and QA",
+      "outcome": "A publicly reachable learning prototype with validated tool dispatch and documented draft-content limits."
+    },
+    {
+      "slug": "devhub-ai",
+      "title": "DevHub AI",
+      "subtitle": "Developer collaboration workspace",
+      "caseStudy": "https://sandeep-ai-portfolio.vercel.app/projects/devhub-ai",
+      "repo": "https://github.com/sandii087/devhub-ai",
+      "problem": "Teams need one workspace for projects, tasks and discussion, with AI drafting that stays opt-in and bounded.",
+      "solution": "A full-stack workspace with role-scoped projects and AI drafting controlled by explicit settings.",
+      "tools": [
+        "FastAPI",
+        "PostgreSQL",
+        "React"
+      ],
+      "qualityCheck": "AI drafting requests use store=false, no tools, bounded output and database quotas.",
+      "status": "Public repository; active development",
+      "limitations": [
+        "A previously documented live demo was not reachable at verification time.",
+        "The repository root also contains an unrelated analytics project; the DevHub application lives in devhub/.",
+        "No RAG or autonomous agent behaviour is claimed."
+      ],
+      "architecture": [
+        "FastAPI, SQLAlchemy 2.0, Alembic and PostgreSQL backend",
+        "React 18 + TypeScript + Vite frontend",
+        "OIDC sessions with Authlib and PyJWT",
+        "Signed GitHub webhook metadata synchronization"
+      ],
+      "features": [
+        "Organizations, roles, private projects and grants",
+        "Versioned tasks plus discussions and replies",
+        "Opt-in AI drafting through the Responses API",
+        "pytest, Vitest, Playwright e2e, CI workflows and container configuration"
+      ],
+      "testing": [
+        "Backend pytest suite and schema checks",
+        "Frontend Vitest suite and Playwright end-to-end tests",
+        "GitHub Actions CI workflows"
+      ],
+      "contribution": "Independent full-stack engineer",
+      "outcome": "A public, CI-tested codebase with role-scoped collaboration and explicitly bounded AI drafting."
+    }
+  ],
+  "experience": {
+    "company": "Mercor",
+    "title": "AI Evaluation & Technical Review",
+    "type": "Remote Contract",
+    "period": "2026",
+    "intro": "Contract evaluation and technical review work. These were evaluation assignments, not software products I developed.",
+    "assignments": [
+      {
+        "name": "Pyramid",
+        "heading": "Pyramid — language and annotation review",
+        "detail": "Assessed language, script, locale fit and annotation quality against review criteria."
+      },
+      {
+        "name": "Goldfish",
+        "heading": "Goldfish — interactive widget testing",
+        "detail": "Tested interactive widgets for correctness, responsiveness and usability on desktop and mobile."
+      },
+      {
+        "name": "Odin",
+        "heading": "Odin — backend authorization review",
+        "detail": "Reviewed record ownership checks and documented evidence, uncertainty and recommendations."
+      },
+      {
+        "name": "Dawn",
+        "heading": "Dawn — reviewer qualification",
+        "detail": "Reviewer onboarding and qualification for macOS workflow reviews only. No completed production assignment is claimed."
+      }
+    ],
+    "methods": [
+      "Rubric-based judgments with written rationale",
+      "Evidence-supported review with explicit uncertainty",
+      "Locale, script and linguistic relevance assessment",
+      "Functional, correctness and responsive-interface testing",
+      "Authorization and record-ownership analysis"
+    ]
+  },
+  "credentials": [
+    {
+      "title": "Introduction to Agents",
+      "issuer": "Mercor",
+      "date": "2026-12-17",
+      "type": "Certificate of Recognition",
+      "url": "https://work.mercor.com/learn/verify/MRC-2026-RPXCAHYD",
+      "credentialId": "MRC-2026-RPXCAHYD",
+      "image": "/certificates/mercor-introduction-to-agents.webp",
+      "featured": true
+    },
+    {
+      "title": "Agents and Workflows",
+      "issuer": "OpenAI Academy",
+      "date": "2026-10-22",
+      "type": "Badge",
+      "url": "https://oaiacademy.credential.net/65ae84e9-0386-47f5-915f-d3c17fb48a1a#acc.A1o05eGM",
+      "credentialId": "65ae84e9-0386-47f5-915f-d3c17fb48a1a",
+      "featured": true
+    },
+    {
+      "title": "Apply AI at Work Pathway Completion",
+      "issuer": "OpenAI Academy",
+      "date": "2026-10-22",
+      "type": "Certificate",
+      "url": "https://oaiacademy.credential.net/fbfb3f74-ecaf-4ac3-8b0e-aa7ab5172ffe#acc.Jr04EuHp",
+      "credentialId": "fbfb3f74-ecaf-4ac3-8b0e-aa7ab5172ffe",
+      "featured": true
+    },
+    {
+      "title": "IBM — Databases and SQL for Data Science with Python",
+      "issuer": "IBM / Coursera",
+      "date": "2026-03-18",
+      "type": "Certificate",
+      "url": "https://www.coursera.org/account/accomplishments/verify/9ZTP58S9O544",
+      "credentialId": "9ZTP58S9O544",
+      "featured": true
+    },
+    {
+      "title": "Applied AI Foundations",
+      "issuer": "OpenAI Academy",
+      "date": "2026-10-11",
+      "type": "Badge",
+      "url": "https://oaiacademy.credential.net/82638ac6-5d3a-4597-8964-118c3e7f44d8#acc.MXkIsK1H",
+      "credentialId": "82638ac6-5d3a-4597-8964-118c3e7f44d8",
+      "featured": false
+    },
+    {
+      "title": "AI Foundations",
+      "issuer": "OpenAI Academy",
+      "date": "2026-10-07",
+      "type": "Badge",
+      "url": "https://oaiacademy.credential.net/e2a7ae90-0e11-4dca-ad03-5542b9e49c9a#acc.KWRpJl3X",
+      "credentialId": "e2a7ae90-0e11-4dca-ad03-5542b9e49c9a",
+      "featured": false
+    }
+  ],
+  "additionalTraining": [],
+  "education": {
+    "degree": "B.Tech in Information Technology",
+    "school": "Ajay Kumar Garg Engineering College, Ghaziabad",
+    "period": "2021–2025",
+    "score": "CGPA: 7.17/10"
+  },
+  "skillGroups": [
+    {
+      "title": "AI Evaluation & QA",
+      "items": [
+        "Rubric-based assessment",
+        "Annotation quality review",
+        "Issue documentation",
+        "Evidence-based review"
+      ],
+      "source": "#work"
+    },
+    {
+      "title": "LLM & Agent Evaluation",
+      "items": [
+        "Structured tool calls",
+        "Validated tool execution",
+        "Safety boundaries",
+        "Human-in-the-loop review"
+      ],
+      "source": "#lab"
+    },
+    {
+      "title": "Testing & Automation",
+      "items": [
+        "Vitest",
+        "Playwright",
+        "pytest",
+        "Node.js test runner"
+      ],
+      "source": "#projects"
+    },
+    {
+      "title": "Full-Stack Engineering",
+      "items": [
+        "Next.js",
+        "React",
+        "FastAPI",
+        "Electron",
+        "REST APIs"
+      ],
+      "source": "#projects"
+    },
+    {
+      "title": "Programming & Data",
+      "items": [
+        "Python",
+        "TypeScript",
+        "JavaScript",
+        "Java",
+        "SQL",
+        "PostgreSQL",
+        "Supabase"
+      ],
+      "source": "#projects"
+    },
+    {
+      "title": "Deployment & Tools",
+      "items": [
+        "Vercel",
+        "Docker",
+        "GitHub Actions",
+        "Git"
+      ],
+      "source": "#projects"
+    }
+  ],
+  "currentWork": {
+    "label": "Current work",
+    "date": "December 2026",
+    "intro": "Verified local work as of December 2026. No live activity counters are shown.",
+    "active": [
+      "Improving this portfolio's evaluation examples and assistant knowledge.",
+      "Maintaining the public DevHub repository and its CI workflows.",
+      "Reconciling local PhysioMotion changes with the deployed build."
+    ],
+    "focus": [
+      "Deterministic evaluation of agent tool boundaries.",
+      "Turning review findings into repeatable tests.",
+      "Accessible, fast interfaces with restrained motion."
+    ],
+    "milestones": [
+      "Five credential pages were rechecked and deduplicated.",
+      "The Sandy parser suite was re-run locally with 5/5 passing."
+    ],
+    "planned": [
+      "Add clinical review before PhysioMotion content is treated as validated.",
+      "Publish a sanitized Sandy source repository only with owner approval."
+    ]
+  },
+  "assistantAnswers": [
+    {
+      "id": "mercor",
+      "keywords": [
+        "mercor",
+        "evaluation",
+        "review",
+        "pyramid",
+        "goldfish",
+        "odin",
+        "dawn",
+        "what did",
+        "work at"
+      ],
+      "answer": "As an assistant, I can share that Sandeep did contract evaluation and technical review for Mercor in 2026: Pyramid — language, script, locale fit and annotation quality; Goldfish — widget correctness, responsiveness and usability; Odin — record-ownership review with evidence and uncertainty; Dawn — reviewer onboarding and qualification only. These were evaluation assignments, not products he developed.",
+      "source": "#work",
+      "sourceLabel": "My Work"
+    },
+    {
+      "id": "sandy",
+      "keywords": [
+        "sandy",
+        "mac",
+        "desktop",
+        "finder",
+        "allowlist",
+        "what can",
+        "commands",
+        "agent"
+      ],
+      "answer": "As an assistant, I can say Sandy Mac AI Assistant is a local Electron prototype that parses requests into typed, allowlisted actions such as opening apps, volume, screenshots, file search and notes. Five parser tests pass locally; they do not verify real macOS UI behaviour. Voice, vision and general autonomy are not implemented.",
+      "source": "https://sandeep-ai-portfolio.vercel.app/projects/sandy-mac-ai-assistant",
+      "sourceLabel": "Sandy case study"
+    },
+    {
+      "id": "credential",
+      "keywords": [
+        "credential",
+        "certificate",
+        "badge",
+        "agent",
+        "mercor course",
+        "show",
+        "verify",
+        "introduction"
+      ],
+      "answer": "As an assistant, I can point to the verified credential: Introduction to Agents, a Mercor Certificate of Recognition dated 17 December 2026. It is one of six verified credentials shown on the site.",
+      "source": "#credentials",
+      "sourceLabel": "Credentials"
+    },
+    {
+      "id": "current",
+      "keywords": [
+        "current",
+        "building",
+        "now",
+        "working on",
+        "recent",
+        "next",
+        "planning"
+      ],
+      "answer": "As an assistant, I can share his December 2026 update: improving this portfolio's evaluation examples, maintaining the DevHub repository and CI, and reconciling local PhysioMotion changes with the deployed build. Planned work includes clinical review before any PhysioMotion content is treated as validated.",
+      "source": "#current",
+      "sourceLabel": "Current work"
+    },
+    {
+      "id": "physio",
+      "keywords": [
+        "physio",
+        "anatomy",
+        "3d",
+        "movement",
+        "medical",
+        "viewer",
+        "tool"
+      ],
+      "answer": "As an assistant, I can describe PhysioMotion AI as a 3D anatomy learning prototype with 16 validated, allowlisted viewer tools. Movement content is draft, the illustrations are not animations or professionally reviewed, and the app is not medical advice.",
+      "source": "https://sandeep-ai-portfolio.vercel.app/projects/physiomotion-ai",
+      "sourceLabel": "PhysioMotion case study"
+    },
+    {
+      "id": "devhub",
+      "keywords": [
+        "devhub",
+        "github",
+        "collaboration",
+        "fastapi",
+        "workspace",
+        "drafting"
+      ],
+      "answer": "As an assistant, I can say DevHub AI is a public repository with a React and FastAPI workspace: organizations, roles, projects, tasks, discussions, OIDC sessions and opt-in AI drafting with bounded output. A previously documented live demo was not reachable at verification time.",
+      "source": "https://github.com/sandii087/devhub-ai",
+      "sourceLabel": "DevHub repository"
+    },
+    {
+      "id": "lab",
+      "keywords": [
+        "lab",
+        "verdict",
+        "failure",
+        "evidence",
+        "trace",
+        "evaluation lab",
+        "test"
+      ],
+      "answer": "As an assistant, I can explain the Evaluation Lab: six synthetic cases show how a verdict is derived from evidence, tool success and answer correctness. It is deterministic demo data, not a live AI call.",
+      "source": "/lab",
+      "sourceLabel": "Evaluation Lab"
+    },
+    {
+      "id": "education",
+      "keywords": [
+        "education",
+        "degree",
+        "college",
+        "btech",
+        "cgpa",
+        "qualification"
+      ],
+      "answer": "As an assistant, I can confirm a B.Tech in Information Technology from Ajay Kumar Garg Engineering College, Ghaziabad, 2021–2025, CGPA 7.17/10.",
+      "source": "#skills",
+      "sourceLabel": "Education & skills"
+    },
+    {
+      "id": "contact",
+      "keywords": [
+        "contact",
+        "email",
+        "hire",
+        "reach",
+        "linkedin",
+        "github",
+        "resume",
+        "download"
+      ],
+      "answer": "As an assistant, I can share that Sandeep can be reached at keeponn87@gmail.com. GitHub, LinkedIn, the live portfolio and downloadable résumé are linked in the contact section.",
+      "source": "#contact",
+      "sourceLabel": "Contact"
+    }
+  ]
+}
