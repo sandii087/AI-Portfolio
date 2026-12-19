@@ -3,8 +3,15 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { evaluationScenarios } from "@/content/evaluation-scenarios";
-import { evaluateScenario, VERDICT_META } from "@/lib/evaluation";
+import { checkLabel, evaluateScenario, VERDICT_META, type CheckState } from "@/lib/evaluation";
 import SectionHeading from "@/components/SectionHeading";
+
+const checkStyles: Record<ReturnType<typeof checkLabel>, string> = {
+  true: "text-emerald-300",
+  false: "text-rose-300",
+  unknown: "text-amber-300",
+  "n/a": "text-white/35",
+};
 
 const verdictStyles = {
   pass: "border-emerald-300/40 bg-emerald-400/10 text-emerald-200",
@@ -43,8 +50,22 @@ export default function EvaluationLab({ compact = false }: { compact?: boolean }
         <SectionHeading
           eyebrow="02 / Interactive lab"
           title="Agent Evaluation Lab"
-          description="Select a synthetic scenario and inspect the full trace. Verdicts are computed by deterministic rules — no model call, no randomness, no client data."
+          description="An interactive demonstration of how I evaluate AI agent reliability: verify tool execution, identify unsupported claims and assess response quality using structured evidence and evaluation rules."
         />
+      )}
+
+      {!compact && (
+        <div className="glass-soft mt-8 rounded-2xl p-5 text-sm leading-7 text-white/70">
+          <p>
+            <span className="font-semibold text-white">Engineering purpose:</span> agent answers can
+            sound confident while being wrong. This lab inspects one response at a time against its
+            request, tool call, tool result and evidence, then derives a verdict from fixed rules.
+          </p>
+          <p className="mt-2 text-xs text-white/50">
+            All six scenarios are synthetic demonstrations. Verdicts are computed by a deterministic
+            rule engine (computeVerdict) — no model is called, no randomness, no client data.
+          </p>
+        </div>
       )}
 
       <div className="glass mt-10 overflow-hidden rounded-3xl">
@@ -100,7 +121,11 @@ export default function EvaluationLab({ compact = false }: { compact?: boolean }
                   }
                   tone="mono"
                 />
-                <TraceRow label="Tool result" value={scenario.tool?.result ?? "—"} tone="mono" />
+                <TraceRow
+                  label="Tool result"
+                  value={scenario.tool ? scenario.tool.result : "No tool was invoked for this request."}
+                  tone="mono"
+                />
                 <TraceRow label="Expected outcome" value={scenario.expectedOutcome} />
                 <TraceRow label="Actual outcome" value={scenario.actualOutcome} tone="warn" />
               </div>
@@ -130,14 +155,21 @@ export default function EvaluationLab({ compact = false }: { compact?: boolean }
                 <p className="mt-3 text-xs opacity-60">{meta.description}</p>
               </div>
 
+              <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-200/70">
+                  Recommended correction
+                </p>
+                <p className="mt-2 text-sm leading-6 text-emerald-50/75">{scenario.recommendedCorrection}</p>
+              </div>
+
               <div className="mt-6">
                 <p className="eyebrow">Rule trace</p>
                 <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-[10px]">
                   {Object.entries(scenario.checks).map(([key, value]) => (
                     <div key={key} className="flex items-center justify-between rounded-lg bg-white/[0.03] px-2.5 py-2">
                       <span className="truncate text-emerald-100/75">{key.replace(/([A-Z])/g, " $1")}</span>
-                      <span className={value ? "text-emerald-300" : "text-rose-300"}>
-                        {value ? "true" : "false"}
+                      <span className={checkStyles[checkLabel(value as CheckState)]}>
+                        {checkLabel(value as CheckState)}
                       </span>
                     </div>
                   ))}

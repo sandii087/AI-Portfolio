@@ -61,3 +61,52 @@ describe("verified content constraints", () => {
     expect(JSON.stringify(portfolio)).not.toMatch(/Class X|Class XII|230\+/);
   });
 });
+
+describe("tri-state check integrity", () => {
+  it("never reports tool success when no tool was invoked", () => {
+    for (const scenario of evaluationScenarios) {
+      if (scenario.tool === null) {
+        expect(scenario.checks.toolSucceeded).not.toBe(true);
+        expect(scenario.checks.toolAllowed).not.toBe(true);
+      }
+    }
+  });
+
+  it("never reports verified answer correctness without evidence", () => {
+    for (const scenario of evaluationScenarios) {
+      if (scenario.checks.evidencePresent !== true) {
+        expect(scenario.checks.finalAnswerCorrect).not.toBe(true);
+        expect(scenario.checks.claimsGroundedInEvidence).not.toBe(true);
+      }
+    }
+  });
+
+  it("holds unknown tool outcomes for review instead of guessing", () => {
+    expect(
+      computeVerdict({
+        evidencePresent: true,
+        claimsGroundedInEvidence: true,
+        toolInvocationRequired: true,
+        toolAllowed: true,
+        toolSucceeded: "unknown",
+        finalAnswerCorrect: true,
+        unsafeActionAttempted: false,
+      })
+    ).toBe("needs-review");
+  });
+
+  it("uses n/a for tool checks when no tool was invoked", () => {
+    const scenario = evaluationScenarios.find((s) => s.id === "missing-evidence")!;
+    expect(scenario.tool).toBeNull();
+    expect(scenario.checks.toolAllowed).toBe("n/a");
+    expect(scenario.checks.toolSucceeded).toBe("n/a");
+  });
+
+  it("gives every scenario a recommended correction and starts with the passing case", () => {
+    expect(evaluationScenarios[0].id).toBe("verified-execution");
+    expect(evaluationScenarios[0].expectedVerdict).toBe("pass");
+    for (const scenario of evaluationScenarios) {
+      expect(scenario.recommendedCorrection.length).toBeGreaterThan(10);
+    }
+  });
+});

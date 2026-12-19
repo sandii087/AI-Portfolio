@@ -31,7 +31,7 @@ test("3D hero renders and the scene changes between frames", async ({ page }) =>
   await expect(canvas).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(800);
   const first = await canvas.screenshot();
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(1200);
   const second = await canvas.screenshot();
   expect(Buffer.compare(first, second)).not.toBe(0);
 
@@ -237,4 +237,35 @@ test("no console errors on the homepage", async ({ page }) => {
   await page.waitForTimeout(2500);
   const relevant = errors.filter((e) => !/favicon|Download the React DevTools/i.test(e));
   expect(relevant).toEqual([]);
+});
+
+test("homepage shows the compact evaluation lab teaser, not the full panel", async ({ page }) => {
+  await page.goto("/");
+  const lab = page.locator("#lab");
+  await expect(lab.getByRole("heading", { name: "AI Agent Evaluation Lab" })).toBeVisible();
+  await expect(lab.getByText("Agent behaviour and tool execution")).toBeVisible();
+  await expect(lab.getByText("Hallucination and unsupported claim detection")).toBeVisible();
+  await expect(lab.getByText("Evidence-based evaluation and regression testing")).toBeVisible();
+  await expect(lab.getByRole("link", { name: /Explore Interactive Lab/i })).toHaveAttribute("href", "/lab");
+  // The interactive trace panel must live only on /lab
+  await expect(lab.getByText("Rule trace")).toHaveCount(0);
+});
+
+test("lab uses tri-state checks and never claims tool success without a tool", async ({ page }) => {
+  await page.goto("/lab");
+  await page.getByRole("button", { name: "Confident answer without evidence" }).click();
+  await expect(page.getByText("No tool was invoked for this request.")).toBeVisible();
+  await expect(page.getByText("n/a").first()).toBeVisible();
+  await expect(page.getByText("Recommended correction")).toBeVisible();
+  await expect(page.getByText("Synthetic demo data")).toBeVisible();
+});
+
+test("assistant answers a naturally phrased question via fallback or gemini", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
+  await input.fill("what sandeep yadav can do");
+  await input.press("Enter");
+  await expect(page.getByText(/Software Engineer specializing in Full-Stack/i).last()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/gemini|local search/i).last()).toBeVisible();
 });

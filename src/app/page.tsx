@@ -2,7 +2,7 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Projects from "@/components/Projects";
-import EvaluationLab from "@/components/EvaluationLab";
+import EvaluationLabTeaser from "@/components/EvaluationLabTeaser";
 import StackSection from "@/components/StackSection";
 import Experience from "@/components/Experience";
 import CurrentWork from "@/components/CurrentWork";
@@ -20,9 +20,7 @@ export default function Home() {
         <About />
         <Experience />
         <Projects />
-        <section id="lab" className="container-wide scroll-mt-28 py-20 sm:py-28">
-          <EvaluationLab />
-        </section>
+        <EvaluationLabTeaser />
         <StackSection />
         <CurrentWork />
         <Certifications />

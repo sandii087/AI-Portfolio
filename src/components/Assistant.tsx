@@ -11,6 +11,8 @@ type Message = {
   text: string;
   source?: string;
   sourceLabel?: string;
+  mode?: "gemini" | "portfolio-search";
+  model?: string;
 };
 
 const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -86,14 +88,24 @@ export default function Assistant() {
 
     setBusy(true);
     try {
+      const history = messages
+        .slice(-6)
+        .map((m) => ({ role: m.role, text: m.text.slice(0, 240) }));
       const response = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed, previousTopicId: topicId }),
+        body: JSON.stringify({ question: trimmed, previousTopicId: topicId, history }),
       });
       if (!response.ok) throw new Error("request failed");
       const reply = await response.json();
-      push({ role: "assistant", text: reply.answer, source: reply.source, sourceLabel: reply.sourceLabel });
+      push({
+        role: "assistant",
+        text: reply.answer,
+        source: reply.source,
+        sourceLabel: reply.sourceLabel,
+        mode: reply.mode,
+        model: reply.model,
+      });
       setTopicId(reply.topicId);
     } catch {
       push({
@@ -127,7 +139,7 @@ export default function Assistant() {
                 <p className="font-display text-sm font-semibold text-white">Sandeep&apos;s AI Assistant</p>
                 <p className="truncate text-[11px] text-white/60">
                   <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-300" />
-                  local portfolio search
+                  Gemini when available · local search fallback
                 </p>
               </div>
               <button
@@ -184,7 +196,7 @@ export default function Assistant() {
                   </div>
                 ))}
                 {busy && (
-                  <p className="animate-pulse font-mono text-[11px] text-white/50">searching portfolio…</p>
+                  <p className="animate-pulse font-mono text-[11px] text-white/50">thinking…</p>
                 )}
               </div>
             </div>
@@ -202,6 +214,10 @@ export default function Assistant() {
                   </button>
                 ))}
               </div>
+              <p className="mb-2 text-[10px] leading-4 text-white/40">
+                Live AI: questions may be sent to Google&apos;s Gemini API. Otherwise answers come from
+                local portfolio search. No data is stored.
+              </p>
               <form
                 className="flex gap-2"
                 onSubmit={(event) => {
