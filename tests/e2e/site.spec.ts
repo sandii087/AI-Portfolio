@@ -149,7 +149,7 @@ test("assistant opens with keyboard, answers, keeps context and closes with Esca
   await input.fill("What did Sandeep do at Mercor?");
   await input.press("Enter");
   await expect(page.getByText(/Mercor/).last()).toBeVisible();
-  await expect(page.getByText(/searching portfolio/)).toHaveCount(0);
+  await expect(page.getByText(/thinking…/)).toHaveCount(0);
 
   await input.fill("Tell me more");
   await input.press("Enter");
