@@ -66,7 +66,8 @@ async function askGemini(
         continue; // model unavailable → try the next stable model
       }
       if (!response.ok) {
-        console.error(`[ask] gemini ${model} failed with status ${response.status}`);
+        const detail = await response.text().catch(() => "");
+        console.error(`[ask] gemini ${model} failed with status ${response.status}: ${detail.slice(0, 240)}`);
         return null; // quota (429), auth or server error → local fallback
       }
       const data = await response.json();
