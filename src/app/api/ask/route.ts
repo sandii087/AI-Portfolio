@@ -61,8 +61,14 @@ async function askGemini(
           signal: AbortSignal.timeout(TIMEOUT_MS),
         }
       );
-      if (response.status === 404) continue; // model unavailable → try the next stable model
-      if (!response.ok) return null; // quota (429), auth or server error → local fallback
+      if (response.status === 404) {
+        console.error(`[ask] model ${model} unavailable (404)`);
+        continue; // model unavailable → try the next stable model
+      }
+      if (!response.ok) {
+        console.error(`[ask] gemini ${model} failed with status ${response.status}`);
+        return null; // quota (429), auth or server error → local fallback
+      }
       const data = await response.json();
       const text = data?.candidates?.[0]?.content?.parts
         ?.map((part: { text?: string }) => part.text)
@@ -71,7 +77,8 @@ async function askGemini(
         .trim();
       if (!text) return null;
       return { answer: text, model };
-    } catch {
+    } catch (error) {
+      console.error(`[ask] gemini ${model} error:`, error instanceof Error ? error.message : error);
       return null; // timeout or network failure → local fallback
     }
   }
