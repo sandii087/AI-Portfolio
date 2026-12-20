@@ -13,11 +13,14 @@ const TIMEOUT_MS = 15_000;
 // Prefer the configured model, then stable free-tier fallbacks if a model is unavailable.
 const MODELS = [
   process.env.GEMINI_MODEL,
-  "gemini-flash-latest",
+  "gemini-2.5-flash-lite",
   "gemini-flash-lite-latest",
   "gemini-2.5-flash",
-  "gemini-2.0-flash",
+  "gemini-flash-latest",
 ].filter((model): model is string => Boolean(model));
+
+const PER_MODEL_TIMEOUT_MS = 8_000;
+const TOTAL_BUDGET_MS = 30_000;
 
 let loggedModels = false;
 
@@ -81,7 +84,9 @@ async function askGemini(
     generationConfig: { temperature: 0.4, topP: 0.9, maxOutputTokens: 400 },
   });
 
+  const startedAt = Date.now();
   for (const model of MODELS) {
+    if (Date.now() - startedAt > TOTAL_BUDGET_MS) break;
     try {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -89,17 +94,15 @@ async function askGemini(
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": key },
           body,
-          signal: AbortSignal.timeout(TIMEOUT_MS),
+          signal: AbortSignal.timeout(PER_MODEL_TIMEOUT_MS),
         }
       );
-      if (response.status === 404) {
-        console.error(`[ask] model ${model} unavailable (404)`);
-        continue; // model unavailable → try the next stable model
-      }
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
-        console.error(`[ask] gemini ${model} failed with status ${response.status}: ${detail.slice(0, 240)}`);
-        return null; // quota (429), auth or server error → local fallback
+        console.error(`[ask] gemini ${model} failed with status ${response.status}: ${detail.slice(0, 160)}`);
+        // 404 model retired, 429 quota, 5xx overload → try the next model
+        if ([404, 429, 500, 502, 503, 504].includes(response.status)) continue;
+        return null; // auth/config error → local fallback
       }
       const data = await response.json();
       const text = data?.candidates?.[0]?.content?.parts
@@ -111,7 +114,7 @@ async function askGemini(
       return { answer: text, model };
     } catch (error) {
       console.error(`[ask] gemini ${model} error:`, error instanceof Error ? error.message : error);
-      return null; // timeout or network failure → local fallback
+      continue; // timeout or network failure → try the next model
     }
   }
   return null;
