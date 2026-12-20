@@ -111,12 +111,12 @@ npx vercel deploy --prod --yes
 - The assistant uses a free-tier Gemini quota; under heavy demand it falls back to local search.
 - 3D scenes depend on WebGL; a static fallback is shown when unavailable.
 - The Evaluation Lab uses synthetic scenarios, not live model calls.
-- PhysioMotion AI's source repository is private; the live app and case study are linked.
+- PhysioMotion AI's source repository is public: [PhysioMotion-AI](https://github.com/sandii087/PhysioMotion-AI); the live app and case study are linked.
 - Sandy Mac AI Assistant has no public repository; source is available on request.
 
 ## Link policy
 
-- **PhysioMotion AI** — private source, public [live app](https://physiomotion-ai-nine.vercel.app).
+- **PhysioMotion AI** — [public source](https://github.com/sandii087/PhysioMotion-AI), [live app](https://physiomotion-ai-nine.vercel.app).
 - **DevHub AI** — public [repository](https://github.com/sandii087/devhub-ai) and [live app](https://devhub-ai-z6gw.onrender.com).
 - **Sandy Mac AI Assistant** — source on request; case study public.
 - **Official résumé** — https://sandeep-ai-portfolio.vercel.app/resume/Sandeep_Yadav_Software_Engineer.pdf

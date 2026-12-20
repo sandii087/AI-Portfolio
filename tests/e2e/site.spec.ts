@@ -178,7 +178,10 @@ test("case studies are public and do not invent private source links", async ({ 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
   await page.goto("/projects/physiomotion-ai");
-  expect(await page.getByRole("link", { name: /Source/i }).count()).toBe(0);
+  await expect(page.getByRole("link", { name: /Source/i })).toHaveAttribute(
+    "href",
+    "https://github.com/sandii087/PhysioMotion-AI"
+  );
   await page.goto("/projects/devhub-ai");
   await expect(page.getByRole("link", { name: /Source/i })).toHaveAttribute(
     "href",

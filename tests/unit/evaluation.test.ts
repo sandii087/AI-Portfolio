@@ -42,11 +42,11 @@ describe("verified content constraints", () => {
     ]);
   });
 
-  it("does not fabricate a source link for the Sandy Mac assistant or PhysioMotion", () => {
+  it("links only real repositories: none for Sandy, the public one for PhysioMotion", () => {
     const sandy = portfolio.projects.find((p) => p.slug === "sandy-mac-ai-assistant")!;
     const physio = portfolio.projects.find((p) => p.slug === "physiomotion-ai")!;
     expect("repo" in sandy).toBe(false);
-    expect("repo" in physio).toBe(false);
+    expect(physio.repo).toBe("https://github.com/sandii087/PhysioMotion-AI");
   });
 
   it("uses the exact Mercor certificate title and id", () => {

@@ -51,7 +51,7 @@
         "Five Node.js test-runner tests, re-run locally with 5 passing and 0 failing",
         "Coverage: wake-phrase normalization, volume/mute, brightness/file/music parsing, shell-command rejection and multi-step plans"
       ],
-      "contribution": "Independent engineer \u2014 desktop app, command parser and safety boundaries",
+      "contribution": "Independent engineer — desktop app, command parser and safety boundaries",
       "outcome": "A menu-bar prototype with a global shortcut, tray controls and passing parser tests."
     },
     {
@@ -60,6 +60,7 @@
       "subtitle": "Interactive 3D anatomy learning",
       "caseStudy": "https://sandeep-ai-portfolio.vercel.app/projects/physiomotion-ai",
       "demo": "https://physiomotion-ai-nine.vercel.app",
+      "repo": "https://github.com/sandii087/PhysioMotion-AI",
       "problem": "Learners need to connect an AI explanation with what a 3D anatomy viewer actually shows, without unsafe model-driven actions.",
       "solution": "A Next.js learning app with a licensed anatomy model and a validated, allowlisted viewer-tool protocol.",
       "tools": [
@@ -70,7 +71,7 @@
       "qualityCheck": "Tool requests are validated against enums, structure IDs, joint IDs, motion slugs and bounded numeric ranges.",
       "status": "Educational prototype",
       "limitations": [
-        "Source repository is private; no public source link.",
+        "Source repository is public at github.com/sandii087/PhysioMotion-AI.",
         "Movement content is draft; illustrations are not animations and are not professionally reviewed.",
         "Payment features are disabled test-mode scaffolding.",
         "No RAG or autonomous agent capability is claimed."
@@ -92,7 +93,7 @@
         "Playwright desktop and mobile e2e learning-flow specification",
         "Integration scripts for configuration and RLS probes"
       ],
-      "contribution": "Independent engineer \u2014 application, AI integration and QA",
+      "contribution": "Independent engineer — application, AI integration and QA",
       "outcome": "A publicly reachable learning prototype with validated tool dispatch and documented draft-content limits."
     },
     {
@@ -146,22 +147,22 @@
     "assignments": [
       {
         "name": "Pyramid",
-        "heading": "Pyramid \u2014 language and annotation review",
+        "heading": "Pyramid — language and annotation review",
         "detail": "Assessed language, script, locale fit and annotation quality against review criteria."
       },
       {
         "name": "Goldfish",
-        "heading": "Goldfish \u2014 interactive widget testing",
+        "heading": "Goldfish — interactive widget testing",
         "detail": "Tested interactive widgets for correctness, responsiveness and usability on desktop and mobile."
       },
       {
         "name": "Odin",
-        "heading": "Odin \u2014 backend authorization review",
+        "heading": "Odin — backend authorization review",
         "detail": "Reviewed record ownership checks and documented evidence, uncertainty and recommendations."
       },
       {
         "name": "Dawn",
-        "heading": "Dawn \u2014 reviewer qualification",
+        "heading": "Dawn — reviewer qualification",
         "detail": "Reviewer onboarding and qualification for macOS workflow reviews only. No completed production assignment is claimed."
       }
     ],
@@ -203,7 +204,7 @@
       "featured": true
     },
     {
-      "title": "IBM \u2014 Databases and SQL for Data Science with Python",
+      "title": "IBM — Databases and SQL for Data Science with Python",
       "issuer": "IBM / Coursera",
       "date": "2026-03-18",
       "type": "Certificate",
@@ -234,7 +235,7 @@
   "education": {
     "degree": "B.Tech in Information Technology",
     "school": "Ajay Kumar Garg Engineering College, Ghaziabad",
-    "period": "2021\u20132025",
+    "period": "2021–2025",
     "score": "CGPA: 7.17/10"
   },
   "skillGroups": [
@@ -360,7 +361,7 @@
         "what did",
         "work at"
       ],
-      "answer": "As an assistant, I can share that Sandeep did contract evaluation and technical review for Mercor in 2026: Pyramid \u2014 language, script, locale fit and annotation quality; Goldfish \u2014 widget correctness, responsiveness and usability; Odin \u2014 record-ownership review with evidence and uncertainty; Dawn \u2014 reviewer onboarding and qualification only. These were evaluation assignments, not products he developed.",
+      "answer": "As an assistant, I can share that Sandeep did contract evaluation and technical review for Mercor in 2026: Pyramid — language, script, locale fit and annotation quality; Goldfish — widget correctness, responsiveness and usability; Odin — record-ownership review with evidence and uncertainty; Dawn — reviewer onboarding and qualification only. These were evaluation assignments, not products he developed.",
       "source": "#work",
       "sourceLabel": "My Work"
     },
@@ -465,7 +466,7 @@
         "cgpa",
         "qualification"
       ],
-      "answer": "As an assistant, I can confirm a B.Tech in Information Technology from Ajay Kumar Garg Engineering College, Ghaziabad, 2021\u20132025, CGPA 7.17/10.",
+      "answer": "As an assistant, I can confirm a B.Tech in Information Technology from Ajay Kumar Garg Engineering College, Ghaziabad, 2021–2025, CGPA 7.17/10.",
       "source": "#skills",
       "sourceLabel": "Education & skills"
     },
@@ -481,7 +482,7 @@
         "resume",
         "download"
       ],
-      "answer": "As an assistant, I can share that Sandeep can be reached at keeponn87@gmail.com. GitHub, LinkedIn, the live portfolio and downloadable r\u00e9sum\u00e9 are linked in the contact section.",
+      "answer": "As an assistant, I can share that Sandeep can be reached at keeponn87@gmail.com. GitHub, LinkedIn, the live portfolio and downloadable résumé are linked in the contact section.",
       "source": "#contact",
       "sourceLabel": "Contact"
     },
