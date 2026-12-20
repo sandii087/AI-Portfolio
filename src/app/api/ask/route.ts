@@ -11,9 +11,40 @@ const MAX_HISTORY_CHARS = 240;
 const TIMEOUT_MS = 15_000;
 
 // Prefer the configured model, then stable free-tier fallbacks if a model is unavailable.
-const MODELS = [process.env.GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.0-flash"].filter(
-  (model): model is string => Boolean(model)
-);
+const MODELS = [
+  process.env.GEMINI_MODEL,
+  "gemini-flash-latest",
+  "gemini-flash-lite-latest",
+  "gemini-2.5-flash",
+  "gemini-2.0-flash",
+].filter((model): model is string => Boolean(model));
+
+let loggedModels = false;
+
+/** Server-side only: lists model names the key can use (names are not secrets). */
+async function logAvailableModels(key: string) {
+  if (loggedModels) return;
+  loggedModels = true;
+  try {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+      headers: { "x-goog-api-key": key },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      console.error(`[ask] models list failed with status ${response.status}`);
+      return;
+    }
+    const data = await response.json();
+    const names = (data.models ?? [])
+      .filter((model: { supportedGenerationMethods?: string[] }) =>
+        (model.supportedGenerationMethods ?? []).includes("generateContent")
+      )
+      .map((model: { name: string }) => model.name.replace(/^models\//, ""));
+    console.error(`[ask] models available to this key: ${names.slice(0, 30).join(", ")}`);
+  } catch (error) {
+    console.error("[ask] models list error:", error instanceof Error ? error.message : error);
+  }
+}
 
 type HistoryItem = { role: "user" | "assistant"; text: string };
 
@@ -166,6 +197,8 @@ export async function POST(request: Request) {
       model: gemini.model,
     });
   }
+
+  if (process.env.GEMINI_API_KEY) await logAvailableModels(process.env.GEMINI_API_KEY);
 
   // Fallback: local portfolio search (also used when the API key is missing,
   // quota is exhausted, the model is unavailable, or the request times out).
