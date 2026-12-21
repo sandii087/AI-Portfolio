@@ -105,7 +105,7 @@ export default function Hero() {
               onClick={() => window.dispatchEvent(new CustomEvent("open-assistant"))}
               className="btn-ghost"
             >
-              <span className="font-mono text-emerald-200">&gt;_</span> Ask my AI assistant
+              <span className="font-mono text-emerald-200">&gt;_</span> Talk to NEXA
             </button>
             <a href="#contact" className="btn-ghost">
               Contact me

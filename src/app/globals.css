@@ -94,6 +94,65 @@ body {
   border-color: rgba(167, 243, 208, 0.28);
 }
 
+/* NEXA avatar: original neural-core identity mark. */
+@keyframes nexa-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.12); }
+}
+@keyframes nexa-core-pulse {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.16); }
+}
+@keyframes nexa-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes nexa-orbit-reverse {
+  to { transform: rotate(-360deg); }
+}
+@keyframes nexa-node-blink {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes nexa-ring-pulse {
+  0% { opacity: 0.5; transform: scale(0.72); }
+  100% { opacity: 0; transform: scale(1.28); }
+}
+
+.nexa-avatar__halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nexa-breathe 4.2s ease-in-out infinite;
+}
+.nexa-avatar__core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nexa-core-pulse 3.6s ease-in-out infinite;
+}
+.nexa-avatar__orbit {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: nexa-orbit 22s linear infinite;
+}
+.nexa-avatar__orbit--reverse {
+  animation: nexa-orbit-reverse 16s linear infinite;
+}
+.nexa-avatar__node {
+  animation: nexa-node-blink 4.5s ease-in-out infinite;
+}
+.nexa-avatar__pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.nexa-avatar--processing .nexa-avatar__halo { animation-duration: 1.1s; }
+.nexa-avatar--processing .nexa-avatar__core { animation-duration: 0.8s; }
+.nexa-avatar--processing .nexa-avatar__orbit { animation-duration: 3.2s; }
+.nexa-avatar--processing .nexa-avatar__orbit--reverse { animation-duration: 2.4s; }
+.nexa-avatar--processing .nexa-avatar__node { animation-duration: 1.2s; }
+.nexa-avatar--processing .nexa-avatar__pulse-ring {
+  animation: nexa-ring-pulse 1.4s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

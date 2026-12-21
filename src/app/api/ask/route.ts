@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     // Safe failure: never expose stack traces, env values or provider payloads.
     return NextResponse.json(
       {
-        error: "The assistant is temporarily unavailable. Please try again or use the contact links.",
+        error: "NEXA is temporarily unavailable. Please try again or use the contact links.",
         hint: cleanText("Deterministic local search remains available.", 80),
       },
       { status: 500, headers: { "Cache-Control": "no-store" } }

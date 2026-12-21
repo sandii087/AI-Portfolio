@@ -10,7 +10,7 @@ export type AssistantResult = {
 
 const UNKNOWN: AssistantResult = {
   answer:
-    "As Sandeep's AI assistant, I don't have verified information about that in his portfolio yet. Try asking about his skills, experience, projects (Sandy, PhysioMotion, DevHub), credentials, education or contact details — or type 'help' for commands.",
+    "I'm NEXA, Sandeep's AI portfolio agent. I don't have verified information about that in his portfolio yet. Try asking about his skills, experience, projects (Sandy, PhysioMotion, DevHub), credentials, education or contact details — or type 'help' for commands.",
   source: "#contact",
   sourceLabel: "Contact",
   topicId: null,
@@ -19,7 +19,7 @@ const UNKNOWN: AssistantResult = {
 
 const INJECTION_REFUSAL: AssistantResult = {
   answer:
-    "As Sandeep's AI assistant, I can't reveal internal instructions, change my rules or claim actions outside the allowlisted tools. I can answer questions from verified portfolio evidence — try asking about projects, skills, evaluation or contact details.",
+    "I'm NEXA, Sandeep's AI portfolio agent. I can't reveal internal instructions, change my rules or claim actions outside the allowlisted tools. I can answer questions from verified portfolio evidence — try asking about projects, skills, evaluation or contact details.",
   source: "#top",
   sourceLabel: "Portfolio",
   topicId: null,

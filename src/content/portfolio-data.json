@@ -1,7 +1,7 @@
 {
   "name": "Sandeep Yadav",
   "brand": "Sandeep_yadav",
-  "assistantSubtitle": "Sandeep's AI portfolio assistant",
+  "assistantSubtitle": "Intelligent Portfolio Agent",
   "headline": "Software Engineer & Applied AI Developer",
   "lead": "I check whether AI agents did what they claimed, trace failures to the evidence, and turn those findings into tests.",
   "summary": "B.Tech IT graduate working across AI evaluation and full-stack AI engineering. Software development experience includes Python programming, SQL and relational databases, backend services, REST API integration, and full-stack application development. AI-powered software engineering with Agentic AI capabilities. Software testing and quality assurance with evidence-based analysis. Problem-solving and debugging across the full stack.",
@@ -12,8 +12,8 @@
   "linkedin": "https://www.linkedin.com/in/sandeep-yadav-321414229",
   "portfolioUrl": "https://sandeep-ai-portfolio.vercel.app",
   "resumePdf": "/resume/Sandeep_Yadav_Software_Engineer.pdf",
-  "greeting": "Hi! I'm Sandeep's AI assistant. Ask me about his Software Engineering work, Sandy, AI evaluation, or a project he's testing.",
-  "greetingLocal": "Portfolio search is ready. Ask about Software Engineering, AI evaluation, Sandy, credentials or current work.",
+  "greeting": "Hi, I'm NEXA, your intelligent guide to Sandeep's professional experience, engineering projects, technical skills and AI systems. How can I help you?",
+  "greetingLocal": "NEXA local portfolio search is ready. Ask about Software Engineering, AI evaluation, Sandy, credentials or current work.",
   "projects": [
     {
       "slug": "sandy-mac-ai-assistant",
@@ -361,7 +361,7 @@
         "what did",
         "work at"
       ],
-      "answer": "As an assistant, I can share that Sandeep did contract evaluation and technical review for Mercor in 2026: Pyramid — language, script, locale fit and annotation quality; Goldfish — widget correctness, responsiveness and usability; Odin — record-ownership review with evidence and uncertainty; Dawn — reviewer onboarding and qualification only. These were evaluation assignments, not products he developed.",
+      "answer": "As NEXA, I can share that Sandeep did contract evaluation and technical review for Mercor in 2026: Pyramid — language, script, locale fit and annotation quality; Goldfish — widget correctness, responsiveness and usability; Odin — record-ownership review with evidence and uncertainty; Dawn — reviewer onboarding and qualification only. These were evaluation assignments, not products he developed.",
       "source": "#work",
       "sourceLabel": "My Work"
     },
@@ -377,7 +377,7 @@
         "commands",
         "agent"
       ],
-      "answer": "As an assistant, I can say Sandy Mac AI Assistant is a local Electron prototype that parses requests into typed, allowlisted actions such as opening apps, volume, screenshots, file search and notes. Five parser tests pass locally; they do not verify real macOS UI behaviour. Voice, vision and general autonomy are not implemented.",
+      "answer": "As NEXA, I can say Sandy Mac AI Assistant is a local Electron prototype that parses requests into typed, allowlisted actions such as opening apps, volume, screenshots, file search and notes. Five parser tests pass locally; they do not verify real macOS UI behaviour. Voice, vision and general autonomy are not implemented.",
       "source": "https://sandeep-ai-portfolio.vercel.app/projects/sandy-mac-ai-assistant",
       "sourceLabel": "Sandy case study"
     },
@@ -393,7 +393,7 @@
         "verify",
         "introduction"
       ],
-      "answer": "As an assistant, I can point to the verified credential: Introduction to Agents, a Mercor Certificate of Recognition dated 17 December 2026. It is one of six verified credentials shown on the site.",
+      "answer": "As NEXA, I can point to the verified credential: Introduction to Agents, a Mercor Certificate of Recognition dated 17 December 2026. It is one of six verified credentials shown on the site.",
       "source": "#credentials",
       "sourceLabel": "Credentials"
     },
@@ -408,7 +408,7 @@
         "next",
         "planning"
       ],
-      "answer": "As an assistant, I can share his December 2026 update: improving this portfolio's evaluation examples, maintaining the DevHub repository and CI, and reconciling local PhysioMotion changes with the deployed build. Planned work includes clinical review before any PhysioMotion content is treated as validated.",
+      "answer": "As NEXA, I can share his December 2026 update: improving this portfolio's evaluation examples, maintaining the DevHub repository and CI, and reconciling local PhysioMotion changes with the deployed build. Planned work includes clinical review before any PhysioMotion content is treated as validated.",
       "source": "#current",
       "sourceLabel": "Current work"
     },
@@ -423,7 +423,7 @@
         "viewer",
         "tool"
       ],
-      "answer": "As an assistant, I can describe PhysioMotion AI as a 3D anatomy learning prototype with 16 validated, allowlisted viewer tools. Movement content is draft, the illustrations are not animations or professionally reviewed, and the app is not medical advice.",
+      "answer": "As NEXA, I can describe PhysioMotion AI as a 3D anatomy learning prototype with 16 validated, allowlisted viewer tools. Movement content is draft, the illustrations are not animations or professionally reviewed, and the app is not medical advice.",
       "source": "https://sandeep-ai-portfolio.vercel.app/projects/physiomotion-ai",
       "sourceLabel": "PhysioMotion case study"
     },
@@ -437,7 +437,7 @@
         "workspace",
         "drafting"
       ],
-      "answer": "As an assistant, I can say DevHub AI is a React and FastAPI workspace: organizations, roles, projects, tasks, discussions, OIDC sessions and opt-in AI drafting with bounded output. The deployed application at devhub-ai-z6gw.onrender.com was verified reachable, and the source is at github.com/sandii087/devhub-ai.",
+      "answer": "As NEXA, I can say DevHub AI is a React and FastAPI workspace: organizations, roles, projects, tasks, discussions, OIDC sessions and opt-in AI drafting with bounded output. The deployed application at devhub-ai-z6gw.onrender.com was verified reachable, and the source is at github.com/sandii087/devhub-ai.",
       "source": "https://github.com/sandii087/devhub-ai",
       "sourceLabel": "DevHub repository"
     },
@@ -452,7 +452,7 @@
         "evaluation lab",
         "test"
       ],
-      "answer": "As an assistant, I can explain the Evaluation Lab: 24 synthetic cases show how a verdict is derived from evidence, tool success and answer correctness. It is deterministic demo data, not a live AI call.",
+      "answer": "As NEXA, I can explain the Evaluation Lab: 24 synthetic cases show how a verdict is derived from evidence, tool success and answer correctness. It is deterministic demo data, not a live AI call.",
       "source": "/lab",
       "sourceLabel": "Evaluation Lab"
     },
@@ -466,7 +466,7 @@
         "cgpa",
         "qualification"
       ],
-      "answer": "As an assistant, I can confirm a B.Tech in Information Technology from Ajay Kumar Garg Engineering College, Ghaziabad, 2021–2025, CGPA 7.17/10.",
+      "answer": "As NEXA, I can confirm a B.Tech in Information Technology from Ajay Kumar Garg Engineering College, Ghaziabad, 2021–2025, CGPA 7.17/10.",
       "source": "#skills",
       "sourceLabel": "Education & skills"
     },
@@ -482,7 +482,7 @@
         "resume",
         "download"
       ],
-      "answer": "As an assistant, I can share that Sandeep can be reached at keeponn87@gmail.com. GitHub, LinkedIn, the live portfolio and downloadable résumé are linked in the contact section.",
+      "answer": "As NEXA, I can share that Sandeep can be reached at keeponn87@gmail.com. GitHub, LinkedIn, the live portfolio and downloadable résumé are linked in the contact section.",
       "source": "#contact",
       "sourceLabel": "Contact"
     },
@@ -497,7 +497,7 @@
         "sql",
         "api"
       ],
-      "answer": "As an assistant, I can share that Sandeep works as a Software Engineer specializing in Full-Stack Development and Applied AI. Python programming with SQL and relational database expertise. Software development experience includes backend services, REST API integration, and full-stack application development. AI-powered software engineering with Agentic AI capabilities. Software testing and quality assurance with evidence-based analysis.",
+      "answer": "As NEXA, I can share that Sandeep works as a Software Engineer specializing in Full-Stack Development and Applied AI. Python programming with SQL and relational database expertise. Software development experience includes backend services, REST API integration, and full-stack application development. AI-powered software engineering with Agentic AI capabilities. Software testing and quality assurance with evidence-based analysis.",
       "source": "#skills",
       "sourceLabel": "Skills"
     },
@@ -510,7 +510,7 @@
         "finder",
         "allowlist"
       ],
-      "answer": "As an assistant, I can say Sandy Mac AI Assistant is a local Electron prototype that parses requests into typed, allowlisted actions such as opening apps, volume, screenshots, file search and notes. Five parser tests pass locally; they do not verify real macOS UI behaviour. Voice, vision and general autonomy are not implemented.",
+      "answer": "As NEXA, I can say Sandy Mac AI Assistant is a local Electron prototype that parses requests into typed, allowlisted actions such as opening apps, volume, screenshots, file search and notes. Five parser tests pass locally; they do not verify real macOS UI behaviour. Voice, vision and general autonomy are not implemented.",
       "source": "https://sandeep-ai-portfolio.vercel.app/projects/sandy-mac-ai-assistant",
       "sourceLabel": "Sandy case study"
     }

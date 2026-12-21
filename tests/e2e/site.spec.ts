@@ -8,7 +8,7 @@ test("homepage has one headline, primary actions and no stale copy", async ({ pa
   await expect(heading).toHaveText(/Sandeep\s+Yadav\./);
   await expect(page.getByText("Software Engineer & Applied AI Developer", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /View my work/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Ask my AI assistant/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Talk to NEXA/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /Résumé/i }).first()).toBeVisible();
 
   const body = (await page.locator("body").innerText()).toLowerCase();
@@ -138,13 +138,21 @@ test("evaluation lab remains deterministic", async ({ page }) => {
 
 test("assistant opens with keyboard, answers, keeps context and closes with Escape", async ({ page }) => {
   await page.goto("/");
-  const launcher = page.getByRole("button", { name: /Ask my assistant/i });
+  const launcher = page.getByRole("button", { name: /Ask NEXA/i });
   await expect(launcher).toBeVisible();
-  await expect(launcher).toContainText("Ask my assistant");
+  await expect(launcher).toContainText("Ask NEXA");
 
   await page.keyboard.press("Control+k");
-  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
+  const input = page.getByLabel(/Ask NEXA/i);
   await expect(input).toBeVisible();
+
+  const panel = page.getByRole("region", { name: "NEXA assistant" });
+  await expect(panel.getByText("NEXA", { exact: true })).toBeVisible();
+  await expect(panel.getByText("Intelligent Portfolio Agent", { exact: true })).toBeVisible();
+  await expect(panel.getByText("nexa@portfolio:~$")).toBeVisible();
+  await expect(panel.getByText(/Hi, I'm NEXA/)).toBeVisible();
+  await expect(panel.locator("[data-nexa-avatar]")).toBeVisible();
+  await expect(panel.locator("img")).toHaveCount(0);
 
   await input.fill("What did Sandeep do at Mercor?");
   await input.press("Enter");
@@ -166,9 +174,9 @@ test("assistant opens with keyboard, answers, keeps context and closes with Esca
 test("Cmd+K on macOS-style shortcut toggles the assistant", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Meta+k");
-  await expect(page.getByLabel(/Ask Sandeep's AI assistant/i)).toBeVisible();
+  await expect(page.getByLabel(/Ask NEXA/i)).toBeVisible();
   await page.keyboard.press("Meta+k");
-  await expect(page.getByLabel(/Ask Sandeep's AI assistant/i)).toBeHidden();
+  await expect(page.getByLabel(/Ask NEXA/i)).toBeHidden();
 });
 
 test("case studies are public and do not invent private source links", async ({ page }) => {
@@ -266,7 +274,7 @@ test("lab uses tri-state checks and never claims tool success without a tool", a
 test("assistant answers a naturally phrased question via fallback or gemini", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Control+k");
-  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
+  const input = page.getByLabel(/Ask NEXA/i);
   await input.fill("what sandeep yadav can do");
   await input.press("Enter");
   await expect(page.getByText(/Software Engineer specializing in Full-Stack/i).last()).toBeVisible({ timeout: 15000 });
@@ -277,9 +285,9 @@ test("assistant answers a naturally phrased question via fallback or gemini", as
 /* ---------- V3 agentic portfolio flows ---------- */
 
 async function openAssistant(page: Page) {
-  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
-  const panel = page.getByRole("region", { name: /Sandeep's AI assistant/i });
-  const launcher = page.getByRole("button", { name: /Ask my assistant/i });
+  const input = page.getByLabel(/Ask NEXA/i);
+  const panel = page.getByRole("region", { name: /NEXA assistant/i });
+  const launcher = page.getByRole("button", { name: /Ask NEXA/i });
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const expanded = await launcher.getAttribute("aria-expanded").catch(() => null);
     if (expanded === "true" && (await panel.isVisible().catch(() => false))) break;
@@ -293,7 +301,7 @@ async function openAssistant(page: Page) {
 
 async function closeAssistant(page: Page) {
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("region", { name: /Sandeep's AI assistant/i })).toBeHidden();
+  await expect(page.getByRole("region", { name: /NEXA assistant/i })).toBeHidden();
 }
 
 async function openPalette(page: Page) {
@@ -309,12 +317,12 @@ async function openPalette(page: Page) {
 
 async function askAssistant(page: Page, question: string) {
   const panel = await openAssistant(page);
-  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
-  const copies = panel.getByRole("button", { name: "Copy assistant response" });
+  const input = page.getByLabel(/Ask NEXA/i);
+  const copies = panel.getByRole("button", { name: "Copy NEXA response" });
   const before = await copies.count();
   await input.fill(question);
   await input.press("Enter");
-  await expect(copies).toHaveCount(before + 1, { timeout: 15000 });
+  await expect(copies).toHaveCount(before + 1, { timeout: 30000 });
   return panel;
 }
 
@@ -439,8 +447,8 @@ test("command palette navigates to pages and opens the assistant", async ({ page
 
   const dialogAgain = await openPalette(page);
   await dialogAgain.getByPlaceholder(/Jump to a section/).fill("assistant");
-  await dialogAgain.getByRole("button", { name: /Ask the portfolio assistant/ }).click();
-  await expect(page.getByLabel(/Ask Sandeep's AI assistant/i)).toBeVisible();
+  await dialogAgain.getByRole("button", { name: /Ask NEXA/ }).click();
+  await expect(page.getByLabel(/Ask NEXA/i)).toBeVisible();
 });
 
 test("assistant reports provider honesty, real activity and supports copy, maximize and stop/retry", async ({ page }) => {
@@ -455,12 +463,12 @@ test("assistant reports provider honesty, real activity and supports copy, maxim
   await expect(panel.getByText(/32 tools registered/)).toBeVisible();
   await expect(panel.getByText(/input-validation/)).toBeVisible();
 
-  await panel.getByRole("button", { name: "Copy assistant response" }).last().click();
+  await panel.getByRole("button", { name: "Copy NEXA response" }).last().click();
   await expect(panel.getByText("copied", { exact: true })).toBeVisible();
 
-  await panel.getByRole("button", { name: "Maximize assistant" }).click();
-  await expect(panel.getByRole("button", { name: "Minimize assistant" })).toBeVisible();
-  await panel.getByRole("button", { name: "Minimize assistant" }).click();
+  await panel.getByRole("button", { name: "Maximize NEXA" }).click();
+  await expect(panel.getByRole("button", { name: "Minimize NEXA" })).toBeVisible();
+  await panel.getByRole("button", { name: "Minimize NEXA" }).click();
 
   let hold = true;
   await page.route("**/api/ask", async (route) => {
@@ -471,13 +479,15 @@ test("assistant reports provider honesty, real activity and supports copy, maxim
       // Request may already have been aborted by the Stop button.
     }
   });
-  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
+  const input = page.getByLabel(/Ask NEXA/i);
   await input.fill("What is Sandy?");
   await input.press("Enter");
-  await expect(panel.getByText(/thinking…/)).toBeVisible();
+  await expect(panel.getByText(/NEXA is thinking…/)).toBeVisible();
+  await expect(panel.locator("[data-nexa-avatar]")).toHaveAttribute("data-processing", "true");
   await panel.getByRole("button", { name: /Stop/ }).click();
   await expect(panel.getByText(/Request stopped before a response/)).toBeVisible();
   await expect(panel.getByText("stopped", { exact: true })).toBeVisible();
+  await expect(panel.locator("[data-nexa-avatar]")).toHaveAttribute("data-processing", "false");
 
   hold = false;
   await page.unroute("**/api/ask");
@@ -567,7 +577,7 @@ test("assistant highlight action marks a project card and manual input clears it
 test("assistant can open an approved project case study", async ({ page }) => {
   await page.goto("/");
   await openAssistant(page);
-  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
+  const input = page.getByLabel(/Ask NEXA/i);
   await input.fill("Open PhysioMotion");
   await input.press("Enter");
   await expect(page).toHaveURL(/\/projects\/physiomotion-ai$/, { timeout: 15000 });

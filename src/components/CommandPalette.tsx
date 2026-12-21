@@ -42,7 +42,7 @@ const ITEMS: PaletteItem[] = [
     href: "/projects/devhub-ai",
   },
   {
-    label: "Ask the portfolio assistant",
+    label: "Ask NEXA",
     hint: "Action",
     keywords: "assistant ask question help",
     action: "assistant",

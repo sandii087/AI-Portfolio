@@ -38,12 +38,13 @@ describe("Sandeep_yadav portfolio assistant", () => {
     expect(result.mode).toBe("portfolio-search");
   });
 
-  it("always identifies as an assistant and never invents answers", () => {
+  it("always identifies as NEXA, an AI agent, and never invents answers", () => {
     const unknown = answerQuestion("What is his salary at Google?");
-    expect(unknown.answer.toLowerCase()).toContain("assistant");
+    expect(unknown.answer.toLowerCase()).toContain("nexa");
+    expect(unknown.answer.toLowerCase()).toContain("agent");
     expect(unknown.answer.toLowerCase()).toContain("don't have verified information");
     for (const question of suggestedQuestions()) {
-      expect(answerQuestion(question).answer.toLowerCase()).toContain("assistant");
+      expect(answerQuestion(question).answer.toLowerCase()).toContain("nexa");
     }
   });
 

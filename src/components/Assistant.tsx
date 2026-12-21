@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { portfolio } from "@/content/portfolio";
 import { runCommand, suggestedQuestions } from "@/lib/assistant";
 import { actionSummary, type PortfolioAction } from "@/lib/actions";
 import { dispatchPortfolioAction } from "@/lib/portfolio-controller";
 import SafeMarkdown from "@/components/SafeMarkdown";
+import NexaAvatar from "@/components/NexaAvatar";
 
 type ActivityEvent = {
   step: string;
@@ -192,11 +192,24 @@ export default function Assistant() {
       setVoiceNotice("Browser speech output is not supported in this browser.");
       return;
     }
-    setVoiceOutput((value) => {
-      const next = !value;
-      if (!next) window.speechSynthesis.cancel();
-      return next;
-    });
+    const next = !voiceOutput;
+    setVoiceOutput(next);
+    if (!next) {
+      window.speechSynthesis.cancel();
+    } else {
+      // Short spoken introduction so voice users hear the agent's identity.
+      try {
+        window.speechSynthesis.cancel();
+        const intro = new SpeechSynthesisUtterance(
+          "Hi, I'm NEXA, the Intelligent Portfolio Agent. I'll read responses aloud."
+        );
+        intro.lang = "en-US";
+        window.speechSynthesis.speak(intro);
+      } catch {
+        setVoiceNotice("Browser speech output is not available right now.");
+        return;
+      }
+    }
     setVoiceNotice("");
   }
 
@@ -358,7 +371,7 @@ export default function Assistant() {
           text:
             error instanceof Error && error.message
               ? `${error.message} You can retry, or use the contact links.`
-              : "I couldn't reach the portfolio assistant right now. Please try again, or use the contact links.",
+              : "I couldn't reach NEXA right now. Please try again, or use the contact links.",
           source: "#contact",
           sourceLabel: "Contact",
           providerLabel: "unavailable",
@@ -400,7 +413,7 @@ export default function Assistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reducedMotion ? undefined : { opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.22 }}
-            aria-label="Sandeep's AI assistant"
+            aria-label="NEXA assistant"
             className={
               expanded
                 ? "glass fixed inset-2 z-[60] flex max-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-3xl shadow-2xl sm:inset-6"
@@ -408,20 +421,19 @@ export default function Assistant() {
             }
           >
             <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3">
-              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-emerald-200/30">
-                <Image src="/images/sandeep-avatar.webp" alt="" fill sizes="36px" className="object-cover object-top" />
-              </span>
+              <NexaAvatar processing={busy} className="h-10 w-10" />
               <div className="min-w-0 flex-1">
-                <p className="font-display text-sm font-semibold text-white">Sandeep&apos;s AI Assistant</p>
-                <p className="truncate text-[10px] text-white/60" title="Provider chain is server-side and reported honestly per response">
-                  <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                <p className="font-display text-sm font-semibold tracking-wide text-white">NEXA</p>
+                <p className="truncate text-[10px] text-emerald-200/75">Intelligent Portfolio Agent</p>
+                <p className="truncate text-[9px] text-white/50" title="Provider chain is server-side and reported honestly per response">
+                  <span className="mr-1 inline-block h-1 w-1 rounded-full bg-emerald-300" />
                   Rival A2A / Gemini when configured · local search fallback
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setExpanded((value) => !value)}
-                aria-label={expanded ? "Minimize assistant" : "Maximize assistant"}
+                aria-label={expanded ? "Minimize NEXA" : "Maximize NEXA"}
                 aria-pressed={expanded}
                 className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/15 text-xs text-white/65 hover:text-white"
               >
@@ -434,14 +446,14 @@ export default function Assistant() {
                   setTopicId(null);
                 }}
                 className="shrink-0 rounded-full border border-white/15 px-2.5 py-1 font-mono text-[10px] text-white/60 hover:text-white"
-                aria-label="Clear conversation"
+                aria-label="Clear NEXA conversation"
               >
                 clear
               </button>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close assistant"
+                aria-label="Close NEXA"
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 text-white/70 hover:text-white"
               >
                 ×
@@ -493,7 +505,7 @@ export default function Assistant() {
             >
               {messages.length === 0 && (
                 <div className="space-y-2 font-mono text-xs leading-6 text-white/60">
-                  <p className="text-emerald-200/80">$ sandeep --assistant</p>
+                  <p className="text-emerald-200/80">nexa@portfolio:~$</p>
                   <p>{portfolio.greeting}</p>
                   <p className="text-white/40">
                     Type &apos;help&apos; for commands. Answers come only from verified public portfolio
@@ -515,7 +527,7 @@ export default function Assistant() {
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-mono text-[9px] uppercase tracking-widest text-white/55">
-                          {message.role === "user" ? "you" : "assistant"}
+                          {message.role === "user" ? "you" : "nexa"}
                         </p>
                         {message.role === "assistant" && label && (
                           <span
@@ -536,7 +548,7 @@ export default function Assistant() {
                             type="button"
                             onClick={() => void copyMessage(message)}
                             className="ml-auto rounded border border-white/10 px-1.5 py-0.5 font-mono text-[9px] text-white/50 hover:border-emerald-200/40 hover:text-white"
-                            aria-label="Copy assistant response"
+                            aria-label="Copy NEXA response"
                           >
                             {copiedId === message.id ? "copied" : "copy"}
                           </button>
@@ -601,7 +613,7 @@ export default function Assistant() {
                 })}
                 {busy && (
                   <p className="animate-pulse font-mono text-[11px] text-white/50" role="status">
-                    thinking… (press Stop to cancel)
+                    NEXA is thinking… (press Stop to cancel)
                   </p>
                 )}
               </div>
@@ -638,7 +650,7 @@ export default function Assistant() {
                 }}
               >
                 <label htmlFor="assistant-input" className="sr-only">
-                  Ask Sandeep&apos;s AI assistant a question or type a command
+                  Ask NEXA a question or type a command
                 </label>
                 <span className="grid place-items-center font-mono text-sm text-emerald-200/70">&gt;</span>
                 <input
@@ -647,7 +659,7 @@ export default function Assistant() {
                   value={question}
                   onChange={(event) => setQuestion(event.target.value)}
                   maxLength={400}
-                  placeholder="Ask about work, projects… or type 'help'"
+                  placeholder="Ask NEXA about work, projects… or type 'help'"
                   className="min-w-0 flex-1 rounded-full border border-white/10 bg-[#070b0c] px-4 py-2.5 font-mono text-xs text-white outline-none placeholder:text-white/55 focus:border-emerald-200/40"
                 />
                 <button
@@ -683,8 +695,8 @@ export default function Assistant() {
         aria-expanded={open}
         className="group flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full border border-emerald-200/25 bg-[#0a120f]/95 px-4 py-3 font-mono text-xs font-semibold text-emerald-100 shadow-lg backdrop-blur transition-all hover:border-emerald-200/60 hover:shadow-emerald-300/10"
       >
-        <span aria-hidden className="text-emerald-300 transition-transform group-hover:translate-x-0.5">&gt;_</span>
-        Ask my assistant
+        <NexaAvatar processing={busy} className="h-5 w-5 border-emerald-200/40" />
+        Ask NEXA
         <kbd aria-hidden className="rounded border border-white/15 px-1.5 py-0.5 text-[9px] text-white/50">{shortcut}</kbd>
       </button>
     </div>

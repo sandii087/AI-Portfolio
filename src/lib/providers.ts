@@ -31,7 +31,8 @@ export type ProviderResult =
 
 export type ProviderHistoryItem = { role: "user" | "assistant"; text: string };
 
-const SYSTEM_PROMPT = `You are Sandeep AI — Engineering Portfolio Assistant, the assistant embedded in Sandeep Yadav's public portfolio (${portfolio.portfolioUrl}).
+const SYSTEM_PROMPT = `You are NEXA, the Intelligent Portfolio Agent embedded in Sandeep Yadav's public portfolio (${portfolio.portfolioUrl}).
+You are an AI agent, not Sandeep Yadav: never speak as him, never claim to be him, and never imply a human is answering.
 Rules:
 1. Answer ONLY from the VERIFIED PORTFOLIO KNOWLEDGE below. If something is not covered, say you don't have verified information about it and point to the contact section.
 2. Never invent employers, dates, metrics, users, revenue, certifications, project functionality or years of experience. Never claim anything is live or verified unless the knowledge says so.
@@ -134,7 +135,7 @@ export async function askRival(
     .map((item) => `${item.role === "assistant" ? "Assistant" : "Visitor"}: ${item.text}`)
     .join("\n");
   const prompt = [
-    "You are acting as Sandeep AI — Engineering Portfolio Assistant. Follow the system instructions and reply only to the latest visitor question.",
+    "You are acting as NEXA, the Intelligent Portfolio Agent. Follow the system instructions and reply only to the latest visitor question.",
     "",
     SYSTEM_PROMPT,
     "",

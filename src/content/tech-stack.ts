@@ -66,14 +66,14 @@ export const TECHS: Tech[] = [
   { name: "SQLite", category: "Databases", usage: "Local development and test databases." },
 
   // AI & Agents
-  { name: "AI Agents", category: "AI & Agents", usage: "Bounded agent architecture in Sandy Mac and the portfolio assistant.", project: SANDY },
+  { name: "AI Agents", category: "AI & Agents", usage: "Bounded agent architecture in Sandy Mac and NEXA, the portfolio agent.", project: SANDY },
   { name: "Tool Calling", category: "AI & Agents", usage: "Structured command parsing and allowlisted tool execution in Sandy.", project: SANDY },
   { name: "Model Context Protocol (MCP)", category: "AI & Agents", usage: "Server-side tool discovery boundary for the portfolio's Rival integration." },
-  { name: "Agent2Agent (A2A)", category: "AI & Agents", usage: "Rival A2A v0.3 adapter boundary for the portfolio assistant (requires a server runtime key to go live)." },
+  { name: "Agent2Agent (A2A)", category: "AI & Agents", usage: "Rival A2A v0.3 adapter boundary for NEXA (requires a server runtime key to go live)." },
   { name: "Agent Workflows", category: "AI & Agents", usage: "Multi-step evaluation and review procedures, not autonomous execution.", project: DEVHUB },
   { name: "Prompt Engineering", category: "AI & Agents", usage: "Bounded prompts, explicit uncertainty and output schemas." },
   { name: "AI Evaluation", category: "AI & Agents", usage: "Evidence-based verdicts on agent outputs; Mercor evaluation experience." },
-  { name: "Rival", category: "AI & Agents", usage: "Portfolio assistant agent configuration with five specialist roles and knowledge entries; live A2A calls require the server key." },
+  { name: "Rival", category: "AI & Agents", usage: "NEXA agent configuration with five specialist roles and knowledge entries; live A2A calls require the server key." },
 
   // Developer Tools
   { name: "Git", category: "Developer Tools", usage: "Version control for every project." },
