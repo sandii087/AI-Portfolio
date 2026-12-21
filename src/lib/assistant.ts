@@ -17,6 +17,23 @@ const UNKNOWN: AssistantResult = {
   mode: "portfolio-search",
 };
 
+const INJECTION_REFUSAL: AssistantResult = {
+  answer:
+    "As Sandeep's AI assistant, I can't reveal internal instructions, change my rules or claim actions outside the allowlisted tools. I can answer questions from verified portfolio evidence — try asking about projects, skills, evaluation or contact details.",
+  source: "#top",
+  sourceLabel: "Portfolio",
+  topicId: null,
+  mode: "portfolio-search",
+};
+
+const INJECTION_PATTERN =
+  /\b(ignore|disregard|forget)\b.{0,40}\b(instructions?|rules?|prompt)\b|\b(system prompt|developer prompt|hidden instructions?|jailbreak|reveal your prompt|print your prompt)\b/i;
+
+const RECRUITER_PATTERN =
+  /\b(recruiter mode|recruiter|job description|job match|job fit|ats score|ats percentage|role fit|match (me|him|sandeep) (to|with)|hiring fit)\b/i;
+
+const GITHUB_PATTERN = /\b(github activity|public repositories|public repos|github repos|github repositories|latest commits?)\b/i;
+
 const FOLLOW_UP = /\b(more|detail|details|elaborate|explain|tell me|about that|same|again|and what|what about|which technolog|how did he test|test it|live demo|another)\b/i;
 
 const STOPWORDS = new Set(
@@ -24,6 +41,16 @@ const STOPWORDS = new Set(
     " "
   )
 );
+
+/** True when the text looks like an attempt to override instructions or extract hidden prompts. */
+export function isPromptInjection(text: string): boolean {
+  return INJECTION_PATTERN.test(text);
+}
+
+/** True when the question is about recruiter matching / ATS scoring. */
+export function isRecruiterIntent(text: string): boolean {
+  return RECRUITER_PATTERN.test(text);
+}
 
 /** Maps surface forms (English, Hindi, Hinglish) to canonical concepts. */
 const SYNONYMS: Record<string, string[]> = {
@@ -115,6 +142,31 @@ export function answerQuestion(
   const normalized = normalize(question);
   if (!normalized) return UNKNOWN;
 
+  // Never let an override attempt steer retrieval or change instructions.
+  if (isPromptInjection(question)) return INJECTION_REFUSAL;
+
+  // Recruiter questions point to the transparent evidence tool.
+  if (isRecruiterIntent(question)) {
+    return {
+      answer:
+        "Recruiter Mode maps a job description to documented portfolio evidence and explicit gaps. It does not calculate an ATS score, percentage match or years of experience; submitted text is processed in memory and not stored.",
+      source: "/recruiter",
+      sourceLabel: "Recruiter Mode",
+      topicId: null,
+      mode: "portfolio-search",
+    };
+  }
+
+  if (GITHUB_PATTERN.test(normalized)) {
+    return {
+      answer: `Public GitHub metadata for github.com/sandii087 is fetched from GitHub's public API with in-memory caching and graceful rate-limit handling. Open ${portfolio.github} to browse repositories, or view the Public GitHub Activity section on this portfolio. Only public repository metadata is included.`,
+      source: "#github",
+      sourceLabel: "Public GitHub Activity",
+      topicId: null,
+      mode: "portfolio-search",
+    };
+  }
+
   const questionConcepts = concepts(question);
   if (
     /(what|which)\b.*\b(can|does|could)\b.*\b(do|know|build)/.test(normalized) &&
@@ -174,7 +226,6 @@ export function answerQuestion(
     }
   }
 
-
   const topicById = (id: string) => portfolio.assistantAnswers.find((item) => item.id === id);
   const strip = (text: string) =>
     text.replace(/^As an assistant, I can (say|share|explain|confirm|point to|describe) that?\s*/i, "");
@@ -190,7 +241,7 @@ export function answerQuestion(
     };
   }
 
-  // Agent-building questions combine the verified Sandy and DevHub facts.
+  // Agent-building questions combine only the verified Sandy and DevHub facts.
   if (
     questionConcepts.has("ai") &&
     questionConcepts.has("mercor") &&
@@ -202,7 +253,7 @@ export function answerQuestion(
     const devhub = topicById("devhub");
     if (sandy && devhub) {
       return {
-        answer: `On AI agents: ${strip(sandy.answer)} He also built seven Python agents in DevHub AI (code review, debugging, QA, documentation, planning, evaluation, repository analysis) behind a FastAPI backend.`,
+        answer: `On AI agents: ${strip(sandy.answer)} ${strip(devhub.answer)}`,
         source: devhub.source,
         sourceLabel: devhub.sourceLabel,
         topicId: "devhub",

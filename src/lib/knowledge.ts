@@ -69,5 +69,11 @@ export function portfolioKnowledge(): string {
     lines.push(`- [${answer.id}] ${answer.answer} (source: ${answer.source})`);
   }
 
+  lines.push(`\n# Assistant capabilities and honesty`);
+  lines.push("The portfolio exposes 32 typed, allowlisted tools across professional information, project intelligence, recruiter intelligence, interactive portfolio control and AI evaluation.");
+  lines.push("Interactive control is limited to allowlisted structured commands; manual user interaction always overrides AI control. No arbitrary JavaScript, shell or URLs are accepted.");
+  lines.push("Recruiter matching maps requirements to public evidence and explicit gaps only. It never computes an ATS score, percentage match, ranking or years of experience.");
+  lines.push("Rival A2A is integrated only through the official protocol and requires a server-side runtime credential. Never claim a live Rival call unless the response mode says rival.");
+
   return lines.join("\n");
 }
