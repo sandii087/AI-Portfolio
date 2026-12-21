@@ -10,3 +10,6 @@ test-results
 .vercel
 public/portrait/
 docs/screenshots/
+
+docs/baseline/
+docs/after/

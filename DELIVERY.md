@@ -1,5 +1,19 @@
 # Delivery report — AI-Portfolio
 
+## V3.0 addendum (2026-12-21)
+
+**Status:** Implemented and verified locally on branch `feat/agentic-portfolio-v3`; Vercel preview verification pending owner approval for production promotion. Full details: `PORTFOLIO_UPGRADE_REPORT.md`.
+
+- Preserved all V2 interactive features (3D hero, technology sphere, tilt portrait, assistant, evaluation lab, case studies, résumé/credential links); regression tests cover them.
+- Added: 32-tool allowlisted registry (`/api/tools`), Recruiter Mode (`/recruiter`), 24-scenario Evaluation Lab with compare/custom/report export, command palette (`Ctrl/Cmd+Shift+K`), architecture diagrams + Sandy trace simulator, public GitHub activity section, optional voice in the assistant, SEO/security headers.
+- Rival: dedicated agent “Sandeep AI — Engineering Portfolio Assistant” (active, 5 specialist sub-agents, 6 knowledge entries); A2A agent card verified. Live Rival messaging is **not** claimed: no runtime API key is configured (management key must never ship). Draft workflow created but never run. No billable Rival operation was executed.
+- Verification (2026-12-21): typecheck ✓, lint ✓ (0 warnings), unit 184/184, Playwright e2e 76/76 (desktop+mobile incl. new V3 flows), axe 0 serious/critical on `/`, `/lab`, `/recruiter`, `/projects/devhub-ai`, `/projects/sandy-mac-ai-assistant`, production build ✓, links 15/15 (2 known bot-blocked: LinkedIn 999, one credential 403). npm audit: 10 findings remain (see report).
+- No paid services purchased; no production deploy performed in this upgrade step.
+
+---
+
+# Delivery report — AI-Portfolio
+
 **Status:** Built, tested, deployed and published with owner approval.
 
 - Live portfolio: https://sandeep-ai-portfolio.vercel.app
