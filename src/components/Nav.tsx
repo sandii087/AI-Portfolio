@@ -4,15 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { portfolio } from "@/content/portfolio";
+import { openCommandPalette } from "@/lib/portfolio-controller";
 
 const links = [
   { href: "/#about", label: "about", index: "01" },
   { href: "/#work", label: "experience", index: "02" },
   { href: "/#projects", label: "projects", index: "03" },
   { href: "/lab", label: "evaluation lab", index: "04" },
-  { href: "/#stack", label: "stack", index: "05" },
-  { href: "/#credentials", label: "credentials", index: "06" },
-  { href: "/#contact", label: "contact", index: "07" },
+  { href: "/recruiter", label: "recruiter mode", index: "05" },
+  { href: "/#stack", label: "stack", index: "06" },
+  { href: "/#credentials", label: "credentials", index: "07" },
+  { href: "/#contact", label: "contact", index: "08" },
 ];
 
 export default function Nav() {
@@ -57,6 +59,15 @@ export default function Nav() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="Open command palette ⌘⇧K"
+            title="Command palette (Ctrl/⌘ + Shift + K)"
+            className="hidden h-9 items-center gap-1 rounded-full border border-white/10 px-3 font-mono text-[10px] text-white/55 transition-colors hover:border-emerald-200/40 hover:text-emerald-100 sm:inline-flex"
+          >
+            ⌘⇧K
+          </button>
           <a href={portfolio.resumePdf} download className="btn-primary hidden !px-4 !py-2 sm:inline-flex">
             Résumé ↓
           </a>

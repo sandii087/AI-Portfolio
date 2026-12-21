@@ -5,41 +5,140 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { portfolio } from "@/content/portfolio";
 import { runCommand, suggestedQuestions } from "@/lib/assistant";
+import { actionSummary, type PortfolioAction } from "@/lib/actions";
+import { dispatchPortfolioAction } from "@/lib/portfolio-controller";
+import SafeMarkdown from "@/components/SafeMarkdown";
+
+type ActivityEvent = {
+  step: string;
+  status: string;
+  detail: string;
+  durationMs?: number;
+};
+
+type ToolsInfo = {
+  registered: number;
+  called: string[];
+  executions: { tool: string; ok: boolean; durationMs: number }[];
+};
 
 type Message = {
+  id: string;
   role: "user" | "assistant";
   text: string;
   source?: string;
   sourceLabel?: string;
-  mode?: "gemini" | "portfolio-search";
+  mode?: "rival" | "gemini" | "portfolio-search";
   model?: string;
+  providerLabel?: string;
+  activity?: ActivityEvent[];
+  tools?: ToolsInfo;
+  actions?: PortfolioAction[];
+  error?: boolean;
+};
+
+type SpeechRecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  start: () => void;
+  stop: () => void;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+};
+
+type SpeechWindow = Window & {
+  SpeechRecognition?: new () => SpeechRecognitionLike;
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 };
 
 const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
+const statusTone: Record<string, string> = {
+  ok: "text-emerald-300",
+  failed: "text-rose-300",
+  skipped: "text-white/45",
+  fallback: "text-amber-200",
+  blocked: "text-amber-300",
+};
+
+function messageLabel(message: Message): string | null {
+  if (message.providerLabel) return message.providerLabel;
+  if (message.mode === "gemini") return `gemini · ${message.model ?? "live"}`;
+  if (message.mode === "rival") return `rival · ${message.model ?? "A2A"}`;
+  if (message.mode === "portfolio-search") return "local search";
+  return null;
+}
+
+function scrollToSection(target: string) {
+  if (window.location.pathname !== "/") {
+    window.location.assign(`/#${target}`);
+    return;
+  }
+  const el = document.getElementById(target);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", `#${target}`);
+  } else {
+    window.location.assign(`/#${target}`);
+  }
+}
+
+function applyAction(action: PortfolioAction): void {
+  // Broadcast the validated allowlisted action to subscribing UI components.
+  dispatchPortfolioAction(action);
+  switch (action.type) {
+    case "navigate_portfolio":
+      if (action.target.startsWith("/")) window.location.assign(action.target);
+      else scrollToSection(action.target);
+      break;
+    case "open_project_demo":
+      window.location.assign(`/projects/${action.project}`);
+      break;
+    case "highlight_project":
+      if (window.location.pathname !== "/") window.location.assign("/#projects");
+      else scrollToSection("projects");
+      break;
+    default:
+      break;
+  }
+}
+
 export default function Assistant() {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [topicId, setTopicId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [lastQuestion, setLastQuestion] = useState("");
+  const [voiceOutput, setVoiceOutput] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [shortcut, setShortcut] = useState("⌘K");
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
+  const controllerRef = useRef<AbortController | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const idRef = useRef(0);
   const reducedMotion = useReducedMotion();
 
-  const [shortcut, setShortcut] = useState("⌘K");
+  const nextId = () => `m${++idRef.current}`;
+
   useEffect(() => setShortcut(isMac() ? "⌘K" : "Ctrl+K"), []);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      const combo = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
-      if (combo) {
+      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setOpen((value) => !value);
       }
       if (event.key === "Escape" && open) {
         setOpen(false);
+        setExpanded(false);
         launcherRef.current?.focus();
       }
     }
@@ -47,7 +146,6 @@ export default function Assistant() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  // Hero button and other components can open the assistant via a custom event.
   useEffect(() => {
     const onOpen = () => setOpen(true);
     window.addEventListener("open-assistant", onOpen);
@@ -62,16 +160,113 @@ export default function Assistant() {
     historyRef.current?.scrollTo({ top: historyRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
+  useEffect(() => {
+    return () => {
+      controllerRef.current?.abort();
+      recognitionRef.current?.stop();
+    };
+  }, []);
+
   function push(message: Message) {
     setMessages((current) => [...current, message]);
   }
 
-  async function ask(text: string) {
-    const trimmed = text.trim();
+  function speak(text: string) {
+    if (!voiceOutput) return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(
+        text.replace(/```[\s\S]*?```/g, " code block ").slice(0, 600)
+      );
+      utterance.lang = "en-US";
+      utterance.rate = 1;
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      setVoiceNotice("Browser speech output is not available right now.");
+    }
+  }
+
+  function toggleReadAloud() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setVoiceNotice("Browser speech output is not supported in this browser.");
+      return;
+    }
+    setVoiceOutput((value) => {
+      const next = !value;
+      if (!next) window.speechSynthesis.cancel();
+      return next;
+    });
+    setVoiceNotice("");
+  }
+
+  function toggleVoiceInput() {
+    const speechWindow = window as SpeechWindow;
+    const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      setVoiceNotice(
+        "Voice input is not supported in this browser. Type your question instead — no audio is recorded."
+      );
+      return;
+    }
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    try {
+      const recognition = new Recognition();
+      recognitionRef.current = recognition;
+      recognition.lang = "en-US";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.onresult = (event) => {
+        const transcript = Array.from({ length: event.results.length }, (_, i) => event.results[i][0]?.transcript ?? "")
+          .join(" ")
+          .trim();
+        if (transcript) setQuestion((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      };
+      recognition.onerror = (event) => {
+        const code = event.error ?? "";
+        setVoiceNotice(
+          code === "not-allowed" || code === "service-not-allowed"
+            ? "Microphone permission was denied or the browser speech service is unavailable. Type your question instead."
+            : code === "no-speech"
+              ? "No speech was detected. Try again or type your question."
+              : "Browser voice input stopped unexpectedly. Type your question instead."
+        );
+        setListening(false);
+      };
+      recognition.onend = () => setListening(false);
+      recognition.start();
+      setListening(true);
+      setVoiceNotice("Listening… speak now. Browser speech input may send audio to your browser's speech service.");
+    } catch {
+      setVoiceNotice("Voice input could not start. Type your question instead.");
+      setListening(false);
+    }
+  }
+
+  async function copyMessage(message: Message) {
+    try {
+      await navigator.clipboard.writeText(message.text);
+      setCopiedId(message.id);
+      window.setTimeout(() => setCopiedId((current) => (current === message.id ? null : current)), 1500);
+    } catch {
+      setCopiedId(null);
+    }
+  }
+
+  async function submit(raw: string, options: { echoUser?: boolean } = {}) {
+    const trimmed = raw.trim();
     if (!trimmed || busy) return;
+    const echoUser = options.echoUser ?? true;
     setQuestion("");
     setOpen(true);
-    push({ role: "user", text: trimmed });
+    if (echoUser) {
+      push({ id: nextId(), role: "user", text: trimmed });
+      setLastQuestion(trimmed);
+    }
 
     // Terminal commands are handled locally; never executed as OS commands.
     const command = runCommand(trimmed);
@@ -81,42 +276,119 @@ export default function Assistant() {
         setTopicId(null);
         return;
       }
-      push({ role: "assistant", text: command.answer, source: command.source, sourceLabel: command.sourceLabel });
-      if (command.navigate) window.location.href = command.navigate;
+      push({
+        id: nextId(),
+        role: "assistant",
+        text: command.answer,
+        source: command.source,
+        sourceLabel: command.sourceLabel,
+        mode: "portfolio-search",
+        providerLabel: "local command",
+      });
+      if (command.navigate) window.location.assign(command.navigate);
       return;
     }
 
+    const historyForRequest = messages
+      .filter((message) => !message.error && message.providerLabel !== "stopped")
+      .slice(-6)
+      .map((message) => ({ role: message.role, text: message.text.slice(0, 280) }));
+
     setBusy(true);
+    const controller = new AbortController();
+    controllerRef.current = controller;
     try {
-      const history = messages
-        .slice(-6)
-        .map((m) => ({ role: m.role, text: m.text.slice(0, 240) }));
       const response = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed, previousTopicId: topicId, history }),
+        body: JSON.stringify({
+          question: trimmed,
+          previousTopicId: topicId,
+          history: historyForRequest,
+        }),
+        signal: controller.signal,
       });
-      if (!response.ok) throw new Error("request failed");
-      const reply = await response.json();
+      const reply = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          typeof reply?.error === "string"
+            ? reply.error
+            : "The assistant request failed."
+        );
+      }
+      const mode: Message["mode"] =
+        reply.mode === "rival" || reply.mode === "gemini" ? reply.mode : "portfolio-search";
+      const providerLabel =
+        typeof reply.provider?.label === "string"
+          ? reply.provider.label
+          : mode === "portfolio-search"
+            ? "local search"
+            : `${mode} · ${reply.model ?? "model"}`;
+      const actions = Array.isArray(reply.actions) ? (reply.actions as PortfolioAction[]) : [];
       push({
+        id: nextId(),
         role: "assistant",
-        text: reply.answer,
-        source: reply.source,
-        sourceLabel: reply.sourceLabel,
-        mode: reply.mode,
-        model: reply.model,
+        text: typeof reply.answer === "string" ? reply.answer : "No answer was returned.",
+        source: typeof reply.source === "string" ? reply.source : undefined,
+        sourceLabel: typeof reply.sourceLabel === "string" ? reply.sourceLabel : undefined,
+        mode,
+        model: typeof reply.model === "string" ? reply.model : undefined,
+        providerLabel,
+        activity: Array.isArray(reply.activity) ? reply.activity : undefined,
+        tools: reply.tools && typeof reply.tools === "object" ? reply.tools : undefined,
+        actions,
       });
-      setTopicId(reply.topicId);
-    } catch {
-      push({
-        role: "assistant",
-        text: "I couldn't reach the portfolio search right now. Please try again, or use the contact links.",
-        source: "#contact",
-        sourceLabel: "Contact",
-      });
+      setTopicId(typeof reply.topicId === "string" ? reply.topicId : null);
+      for (const action of actions) applyAction(action);
+      if (typeof reply.answer === "string") speak(reply.answer);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        push({
+          id: nextId(),
+          role: "assistant",
+          text: "Request stopped before a response was returned. You can retry the question or ask something else.",
+          providerLabel: "stopped",
+          source: "#contact",
+          sourceLabel: "Contact",
+        });
+      } else {
+        push({
+          id: nextId(),
+          role: "assistant",
+          text:
+            error instanceof Error && error.message
+              ? `${error.message} You can retry, or use the contact links.`
+              : "I couldn't reach the portfolio assistant right now. Please try again, or use the contact links.",
+          source: "#contact",
+          sourceLabel: "Contact",
+          providerLabel: "unavailable",
+          error: true,
+        });
+      }
     } finally {
+      if (controllerRef.current === controller) controllerRef.current = null;
       setBusy(false);
     }
+  }
+
+  function stopRequest() {
+    controllerRef.current?.abort();
+  }
+
+  function retryLast() {
+    if (!lastQuestion || busy) return;
+    setMessages((current) => {
+      const last = current[current.length - 1];
+      if (last?.role === "assistant" && (last.error || last.providerLabel === "stopped")) {
+        return current.slice(0, -1);
+      }
+      return current;
+    });
+    void submit(lastQuestion, { echoUser: false });
+  }
+
+  function handleActionNote(): string {
+    return "dispatched to page controller for browser-side validation";
   }
 
   return (
@@ -129,7 +401,11 @@ export default function Assistant() {
             exit={reducedMotion ? undefined : { opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.22 }}
             aria-label="Sandeep's AI assistant"
-            className="glass w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-3xl shadow-2xl"
+            className={
+              expanded
+                ? "glass fixed inset-2 z-[60] flex max-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-3xl shadow-2xl sm:inset-6"
+                : "glass flex max-h-[min(640px,calc(100dvh-7rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl shadow-2xl"
+            }
           >
             <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3">
               <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-emerald-200/30">
@@ -137,11 +413,20 @@ export default function Assistant() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-display text-sm font-semibold text-white">Sandeep&apos;s AI Assistant</p>
-                <p className="truncate text-[11px] text-white/60">
+                <p className="truncate text-[10px] text-white/60" title="Provider chain is server-side and reported honestly per response">
                   <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-300" />
-                  Gemini when available · local search fallback
+                  Rival A2A / Gemini when configured · local search fallback
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setExpanded((value) => !value)}
+                aria-label={expanded ? "Minimize assistant" : "Maximize assistant"}
+                aria-pressed={expanded}
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/15 text-xs text-white/65 hover:text-white"
+              >
+                {expanded ? "⤡" : "⤢"}
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -163,63 +448,172 @@ export default function Assistant() {
               </button>
             </div>
 
-            <div ref={historyRef} className="max-h-[340px] min-h-[180px] overflow-y-auto px-4 py-4">
+            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-2">
+              <button
+                type="button"
+                onClick={retryLast}
+                disabled={!lastQuestion || busy}
+                className="rounded-full border border-white/10 px-2.5 py-1 font-mono text-[10px] text-white/65 hover:border-emerald-200/40 hover:text-white disabled:opacity-35"
+              >
+                ↻ Retry
+              </button>
+              <button
+                type="button"
+                onClick={toggleReadAloud}
+                aria-pressed={voiceOutput}
+                className={`rounded-full border px-2.5 py-1 font-mono text-[10px] ${
+                  voiceOutput
+                    ? "border-emerald-300/50 text-emerald-200"
+                    : "border-white/10 text-white/65 hover:border-emerald-200/40 hover:text-white"
+                }`}
+              >
+                {voiceOutput ? "Speech on" : "Read aloud"}
+              </button>
+              {busy && (
+                <button
+                  type="button"
+                  onClick={stopRequest}
+                  className="rounded-full border border-amber-300/40 px-2.5 py-1 font-mono text-[10px] text-amber-200 hover:bg-amber-300/10"
+                >
+                  ■ Stop
+                </button>
+              )}
+              <span className="ml-auto font-mono text-[9px] text-white/40">
+                {messages.length} msg{messages.length === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            <div
+              ref={historyRef}
+              className={
+                expanded
+                  ? "min-h-[180px] flex-1 overflow-y-auto px-4 py-4"
+                  : "max-h-[340px] min-h-[180px] overflow-y-auto px-4 py-4"
+              }
+            >
               {messages.length === 0 && (
                 <div className="space-y-2 font-mono text-xs leading-6 text-white/60">
                   <p className="text-emerald-200/80">$ sandeep --assistant</p>
                   <p>{portfolio.greeting}</p>
-                  <p className="text-white/40">Type &apos;help&apos; for commands. Answers come only from verified public portfolio data.</p>
+                  <p className="text-white/40">
+                    Type &apos;help&apos; for commands. Answers come only from verified public portfolio
+                    data or a configured provider; the badge shows which one answered.
+                  </p>
                 </div>
               )}
               <div className="space-y-3">
-                {messages.map((message, index) => (
-                  <div
-                    key={index}
-                    className={
-                      message.role === "user"
-                        ? "ml-auto max-w-[90%] rounded-2xl border border-emerald-200/20 bg-emerald-200/[0.06] p-3"
-                        : "max-w-[95%] rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3"
-                    }
-                  >
-                    <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-widest text-white/55">
-                      {message.role === "user" ? "you" : "assistant"}
-                      {message.role === "assistant" && message.mode && (
-                        <span
-                          className={
-                            "rounded-full border px-1.5 py-0.5 tracking-normal " +
-                            (message.mode === "gemini"
-                              ? "border-emerald-300/40 text-emerald-200/80"
-                              : "border-white/15 text-white/45")
-                          }
+                {messages.map((message) => {
+                  const label = messageLabel(message);
+                  return (
+                    <div
+                      key={message.id}
+                      className={
+                        message.role === "user"
+                          ? "ml-auto max-w-[90%] rounded-2xl border border-emerald-200/20 bg-emerald-200/[0.06] p-3"
+                          : "max-w-[97%] rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3"
+                      }
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-mono text-[9px] uppercase tracking-widest text-white/55">
+                          {message.role === "user" ? "you" : "assistant"}
+                        </p>
+                        {message.role === "assistant" && label && (
+                          <span
+                            className={
+                              "rounded-full border px-1.5 py-0.5 font-mono text-[9px] tracking-normal " +
+                              (message.mode === "gemini" || message.mode === "rival"
+                                ? "border-emerald-300/40 text-emerald-200/85"
+                                : message.error
+                                  ? "border-rose-300/40 text-rose-200/85"
+                                  : "border-white/15 text-white/50")
+                            }
+                          >
+                            {label}
+                          </span>
+                        )}
+                        {message.role === "assistant" && (
+                          <button
+                            type="button"
+                            onClick={() => void copyMessage(message)}
+                            className="ml-auto rounded border border-white/10 px-1.5 py-0.5 font-mono text-[9px] text-white/50 hover:border-emerald-200/40 hover:text-white"
+                            aria-label="Copy assistant response"
+                          >
+                            {copiedId === message.id ? "copied" : "copy"}
+                          </button>
+                        )}
+                      </div>
+                      <div className="mt-1.5 text-xs leading-6 text-white/80">
+                        <SafeMarkdown text={message.text} />
+                      </div>
+                      {message.source && (
+                        <a
+                          href={message.source}
+                          className="mt-2 inline-block text-[11px] font-medium text-emerald-200 underline-offset-4 hover:underline"
                         >
-                          {message.mode === "gemini" ? `gemini · ${message.model ?? "live"}` : "local search"}
-                        </span>
+                          {message.sourceLabel ?? "Source"} →
+                        </a>
                       )}
-                    </p>
-                    <p className="mt-1 text-xs leading-6 text-white/80">{message.text}</p>
-                    {message.source && (
-                      <a
-                        href={message.source}
-                        className="mt-2 inline-block text-[11px] font-medium text-emerald-200 underline-offset-4 hover:underline"
-                      >
-                        {message.sourceLabel} →
-                      </a>
-                    )}
-                  </div>
-                ))}
+                      {message.actions && message.actions.length > 0 && (
+                        <div className="mt-2 rounded-lg border border-emerald-300/15 bg-emerald-300/[0.04] px-2.5 py-2">
+                          <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-200/70">
+                            Allowlisted page command{message.actions.length === 1 ? "" : "s"}
+                          </p>
+                          <ul className="mt-1 space-y-0.5 font-mono text-[10px] text-white/65">
+                            {message.actions.map((action, index) => (
+                              <li key={`${action.type}-${index}`}>
+                                {actionSummary(action)} — {handleActionNote()}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {message.activity && message.activity.length > 0 && (
+                        <details className="mt-2 rounded-lg border border-white/[0.07] bg-black/20 px-2.5 py-2">
+                          <summary className="cursor-pointer font-mono text-[9px] uppercase tracking-widest text-white/55 hover:text-white/80">
+                            Activity ({message.activity.length} steps)
+                          </summary>
+                          <ul className="mt-2 space-y-1.5 font-mono text-[10px] leading-4">
+                            {message.activity.map((event, index) => (
+                              <li key={`${event.step}-${index}`} className="flex flex-col gap-0.5">
+                                <span>
+                                  <span className={statusTone[event.status] ?? "text-white/60"}>
+                                    [{event.status}]
+                                  </span>{" "}
+                                  <span className="text-white/75">{event.step}</span>
+                                  {typeof event.durationMs === "number" && (
+                                    <span className="text-white/35"> · {event.durationMs}ms</span>
+                                  )}
+                                </span>
+                                <span className="text-white/50">{event.detail}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          {message.tools && (
+                            <p className="mt-2 border-t border-white/[0.06] pt-1.5 font-mono text-[9px] text-white/45">
+                              Registry: {message.tools.registered} tools registered · called:{" "}
+                              {message.tools.called.length ? message.tools.called.join(", ") : "none"}
+                            </p>
+                          )}
+                        </details>
+                      )}
+                    </div>
+                  );
+                })}
                 {busy && (
-                  <p className="animate-pulse font-mono text-[11px] text-white/50">thinking…</p>
+                  <p className="animate-pulse font-mono text-[11px] text-white/50" role="status">
+                    thinking… (press Stop to cancel)
+                  </p>
                 )}
               </div>
             </div>
 
             <div className="border-t border-white/[0.07] p-3">
-              <div className="mb-3 flex flex-wrap gap-2">
+              <div className="mb-2 flex flex-wrap gap-2">
                 {suggestedQuestions().slice(0, 3).map((item) => (
                   <button
                     key={item}
                     type="button"
-                    onClick={() => void ask(item)}
+                    onClick={() => void submit(item)}
                     className="rounded-full border border-white/10 px-3 py-1.5 text-[10px] text-white/60 hover:border-emerald-200/40 hover:text-white"
                   >
                     {item}
@@ -227,14 +621,20 @@ export default function Assistant() {
                 ))}
               </div>
               <p className="mb-2 text-[10px] leading-4 text-white/40">
-                Live AI: questions may be sent to Google&apos;s Gemini API. Otherwise answers come from
-                local portfolio search. No data is stored.
+                Live AI: questions may be sent to Google&apos;s Gemini API or the configured Rival agent
+                when available; otherwise local portfolio search answers. This site does not store the
+                conversation. Optional browser voice uses your browser&apos;s speech service.
               </p>
+              {voiceNotice && (
+                <p role="status" className="mb-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[10px] leading-4 text-white/60">
+                  {voiceNotice}
+                </p>
+              )}
               <form
                 className="flex gap-2"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void ask(question);
+                  void submit(question);
                 }}
               >
                 <label htmlFor="assistant-input" className="sr-only">
@@ -246,10 +646,23 @@ export default function Assistant() {
                   ref={inputRef}
                   value={question}
                   onChange={(event) => setQuestion(event.target.value)}
-                  maxLength={280}
+                  maxLength={400}
                   placeholder="Ask about work, projects… or type 'help'"
                   className="min-w-0 flex-1 rounded-full border border-white/10 bg-[#070b0c] px-4 py-2.5 font-mono text-xs text-white outline-none placeholder:text-white/55 focus:border-emerald-200/40"
                 />
+                <button
+                  type="button"
+                  onClick={toggleVoiceInput}
+                  aria-label={listening ? "Stop voice input" : "Start voice input"}
+                  aria-pressed={listening}
+                  className={`grid w-9 shrink-0 place-items-center rounded-full border text-sm ${
+                    listening
+                      ? "border-amber-300/50 text-amber-200"
+                      : "border-white/10 text-white/60 hover:border-emerald-200/40 hover:text-white"
+                  }`}
+                >
+                  {listening ? "■" : "🎙"}
+                </button>
                 <button
                   type="submit"
                   disabled={busy || !question.trim()}
@@ -268,7 +681,7 @@ export default function Assistant() {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="group flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full px-3 border border-emerald-200/25 bg-[#0a120f]/95 px-4 py-3 font-mono text-xs font-semibold text-emerald-100 shadow-lg backdrop-blur transition-all hover:border-emerald-200/60 hover:shadow-emerald-300/10"
+        className="group flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full border border-emerald-200/25 bg-[#0a120f]/95 px-4 py-3 font-mono text-xs font-semibold text-emerald-100 shadow-lg backdrop-blur transition-all hover:border-emerald-200/60 hover:shadow-emerald-300/10"
       >
         <span aria-hidden className="text-emerald-300 transition-transform group-hover:translate-x-0.5">&gt;_</span>
         Ask my assistant

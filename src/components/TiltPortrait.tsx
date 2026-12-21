@@ -51,7 +51,7 @@ export default function TiltPortrait({ caption }: { caption: string }) {
       >
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#0d1213]">
           <Image
-            src="/portrait/sandeep-yadav.webp"
+            src="/images/sandeep-portrait.webp"
             alt="Sandeep Yadav, professional portrait"
             fill
             sizes="300px"

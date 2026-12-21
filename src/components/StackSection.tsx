@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SectionHeading from "@/components/SectionHeading";
 import { CATEGORIES, TECHS, techsByCategory, type Category, type Tech } from "@/content/tech-stack";
+import type { SphereDirection } from "@/lib/actions";
+import { onPortfolioAction } from "@/lib/portfolio-controller";
 
 const FOCAL = 420;
 
@@ -30,13 +32,35 @@ function rotatePoint(p: { x: number; y: number; z: number }, rx: number, ry: num
   return { x: x1, y: y2, z: z2 };
 }
 
+type RotationCommand = {
+  id: number;
+  direction: SphereDirection;
+  speed: number;
+};
+
 type Props = {
   highlighted: Category | null;
   selected: Tech | null;
+  focused: string[];
+  rotationCommand: RotationCommand | null;
+  resetSignal: number;
+  paused: boolean;
+  onPausedChange: (paused: boolean) => void;
   onSelect: (tech: Tech) => void;
+  onManualInteraction: () => void;
 };
 
-function TechSphere({ highlighted, selected, onSelect }: Props) {
+function TechSphere({
+  highlighted,
+  selected,
+  focused,
+  rotationCommand,
+  resetSignal,
+  paused,
+  onPausedChange,
+  onSelect,
+  onManualInteraction,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const state = useRef({
@@ -44,6 +68,8 @@ function TechSphere({ highlighted, selected, onSelect }: Props) {
     ry: 0.4,
     vx: 0,
     vy: 0.004,
+    spinX: 0,
+    spinY: 1,
     dragging: false,
     lastX: 0,
     lastY: 0,
@@ -52,11 +78,12 @@ function TechSphere({ highlighted, selected, onSelect }: Props) {
     pointerY: 0,
     paused: false,
   });
-  const [paused, setPaused] = useState(false);
   const highlightRef = useRef<Category | null>(null);
   const selectedRef = useRef<string | null>(null);
+  const focusedRef = useRef<string[]>([]);
   highlightRef.current = highlighted;
   selectedRef.current = selected?.name ?? null;
+  focusedRef.current = focused;
 
   const points = useMemo(() => fibonacci(TECHS.length), []);
 
@@ -76,18 +103,18 @@ function TechSphere({ highlighted, selected, onSelect }: Props) {
         s.rx += s.vx;
         s.vx *= 0.95;
         s.vy *= 0.95;
-        // auto rotation
+        // auto rotation (scaled by allowlisted AI speed)
         if (!s.paused && !reduced) {
-          s.ry += 0.0025;
+          s.ry += 0.0025 * s.spinY;
           s.rx = -0.15 + Math.sin(Date.now() / 9000) * 0.08;
+          if (s.spinX !== 0) s.rx += 0.0018 * s.spinX;
         }
-        // pointer parallax
-        s.ry += (s.pointerX * 0.4 - s.ry * 0) * 0;
-        s.rx += (s.pointerY * 0.25 - s.rx * 0) * 0;
       }
       const width = el.clientWidth;
       const height = el.clientHeight;
-      const radius = Math.max(96, Math.min(width, height) / 2 - 58);
+      // Keep the longest sphere labels inside narrow mobile viewports.
+      const labelMargin = width < 480 ? 84 : 58;
+      const radius = Math.max(64, Math.min(width, height) / 2 - labelMargin);
 
       TECHS.forEach((tech, i) => {
         const node = itemRefs.current[i];
@@ -102,9 +129,13 @@ function TechSphere({ highlighted, selected, onSelect }: Props) {
         node.style.opacity = String(0.55 + depth * 0.45);
         node.style.pointerEvents = depth > 0.5 ? "auto" : "none";
         node.style.zIndex = String(Math.round(depth * 100));
+        const focusedDim = focusedRef.current.length > 0 && !focusedRef.current.includes(tech.name);
+        const selectedDim =
+          focusedRef.current.length === 0 && selectedRef.current !== null && tech.name !== selectedRef.current;
         const dim =
           (highlightRef.current && tech.category !== highlightRef.current) ||
-          (selectedRef.current && tech.name !== selectedRef.current);
+          selectedDim ||
+          focusedDim;
         node.style.filter = dim ? "brightness(0.35)" : "none";
       });
       raf = requestAnimationFrame(loop);
@@ -117,6 +148,11 @@ function TechSphere({ highlighted, selected, onSelect }: Props) {
       s.moved = 0;
       s.lastX = e.clientX;
       s.lastY = e.clientY;
+      // Manual interaction overrides any AI rotation/focus/pause command.
+      s.spinX = 0;
+      s.spinY = 1;
+      onManualInteraction();
+      onPausedChange(false);
       (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
     };
     const move = (e: PointerEvent) => {
@@ -147,11 +183,37 @@ function TechSphere({ highlighted, selected, onSelect }: Props) {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
     };
-  }, [points]);
+  }, [points, onManualInteraction, onPausedChange]);
 
   useEffect(() => {
     state.current.paused = paused;
   }, [paused]);
+
+  useEffect(() => {
+    if (!rotationCommand) return;
+    const s = state.current;
+    s.spinX =
+      rotationCommand.direction === "up"
+        ? -rotationCommand.speed
+        : rotationCommand.direction === "down"
+          ? rotationCommand.speed
+          : 0;
+    if (rotationCommand.direction === "left") s.spinY = -rotationCommand.speed;
+    else if (rotationCommand.direction === "right") s.spinY = rotationCommand.speed;
+    onPausedChange(false);
+  }, [rotationCommand, onPausedChange]);
+
+  useEffect(() => {
+    if (resetSignal === 0) return;
+    const s = state.current;
+    s.rx = -0.15;
+    s.ry = 0.4;
+    s.vx = 0;
+    s.vy = 0.004;
+    s.spinX = 0;
+    s.spinY = 1;
+    onPausedChange(false);
+  }, [resetSignal, onPausedChange]);
 
   return (
     <div>
@@ -160,14 +222,23 @@ function TechSphere({ highlighted, selected, onSelect }: Props) {
         tabIndex={0}
         role="group"
         aria-label="Interactive technology sphere. Drag or use arrow keys to rotate."
+        data-focused={focused.join(",")}
+        data-ai-rotation={rotationCommand ? `${rotationCommand.direction}:${rotationCommand.speed}` : "none"}
         onKeyDown={(e) => {
           const s = state.current;
+          // Keyboard control is manual input and overrides AI rotation/pause state.
+          if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+            s.spinX = 0;
+            s.spinY = 1;
+            onManualInteraction();
+            onPausedChange(false);
+          }
           if (e.key === "ArrowLeft") s.vy -= 0.02;
           if (e.key === "ArrowRight") s.vy += 0.02;
           if (e.key === "ArrowUp") s.vx -= 0.02;
           if (e.key === "ArrowDown") s.vx += 0.02;
         }}
-        className="relative mx-auto h-[400px] w-full max-w-[460px] touch-pan-y select-none sm:h-[460px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/50 rounded-full cursor-grab active:cursor-grabbing"
+        className="relative mx-auto h-[400px] w-full max-w-[460px] touch-pan-y select-none rounded-full cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/50 sm:h-[460px]"
       >
         <div className="pointer-events-none absolute inset-8 rounded-full border border-emerald-200/[0.06]" aria-hidden />
         <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.06),transparent_60%)]" aria-hidden />
@@ -192,7 +263,12 @@ function TechSphere({ highlighted, selected, onSelect }: Props) {
         <span>drag to rotate</span>
         <button
           type="button"
-          onClick={() => setPaused((p) => !p)}
+          onClick={() => {
+            state.current.spinX = 0;
+            state.current.spinY = 1;
+            onManualInteraction();
+            onPausedChange(!paused);
+          }}
           aria-pressed={paused}
           className="rounded-full border border-white/10 px-2.5 py-1 hover:border-emerald-200/40 hover:text-white/70"
         >
@@ -207,9 +283,46 @@ export default function StackSection() {
   const grouped = useMemo(() => techsByCategory(), []);
   const [highlighted, setHighlighted] = useState<Category | null>(null);
   const [selected, setSelected] = useState<Tech | null>(null);
+  const [focused, setFocused] = useState<string[]>([]);
+  const [rotationCommand, setRotationCommand] = useState<RotationCommand | null>(null);
+  const [resetSignal, setResetSignal] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const commandIdRef = useRef(0);
+
+  useEffect(() => {
+    return onPortfolioAction((action) => {
+      if (action.type === "focus_technology") {
+        setFocused(action.technologies);
+        const first = TECHS.find((tech) => action.technologies.includes(tech.name));
+        if (first) setSelected(first);
+      } else if (action.type === "rotate_technology_sphere") {
+        commandIdRef.current += 1;
+        setRotationCommand({
+          id: commandIdRef.current,
+          direction: action.direction,
+          speed: action.speed,
+        });
+      } else if (action.type === "reset_3d_view") {
+        setFocused([]);
+        setSelected(null);
+        setHighlighted(null);
+        setRotationCommand(null);
+        setPaused(false);
+        setResetSignal((value) => value + 1);
+      } else if (action.type === "control_3d_scene" && action.target === "sphere") {
+        if (action.command === "pause") setPaused(true);
+        if (action.command === "resume") setPaused(false);
+      }
+    });
+  }, []);
+
+  const handleManualInteraction = useCallback(() => {
+    setFocused([]);
+    setRotationCommand(null);
+  }, []);
 
   return (
-    <section id="stack" className="container-wide scroll-mt-28 py-20 sm:py-28">
+    <section id="stack" className="container-wide scroll-mt-28 overflow-x-clip py-20 sm:py-28">
       <SectionHeading
         eyebrow="Stack"
         title="Tools I work with."
@@ -218,7 +331,17 @@ export default function StackSection() {
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
         <div>
-          <TechSphere highlighted={highlighted} selected={selected} onSelect={setSelected} />
+          <TechSphere
+            highlighted={highlighted}
+            selected={selected}
+            focused={focused}
+            rotationCommand={rotationCommand}
+            resetSignal={resetSignal}
+            paused={paused}
+            onPausedChange={setPaused}
+            onSelect={setSelected}
+            onManualInteraction={handleManualInteraction}
+          />
 
           {selected && (
             <div className="glass-soft mt-6 rounded-2xl p-5">
@@ -266,7 +389,10 @@ export default function StackSection() {
                     {i > 0 && <span className="mx-1.5 text-white/25">·</span>}
                     <button
                       type="button"
-                      onClick={() => setSelected(tech)}
+                      onClick={() => {
+                        setFocused([]);
+                        setSelected(tech);
+                      }}
                       className={
                         "underline-offset-4 hover:text-emerald-100 hover:underline " +
                         (selected?.name === tech.name ? "text-emerald-200" : "")
