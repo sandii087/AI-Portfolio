@@ -37,7 +37,16 @@ model timeout never loses completed work.
   chunking for pacing and intonation, neutral pitch.
 - Single utterance queue with token guard: no overlapping playback.
 
-## Phase 4 - Verification and deployment: IN PROGRESS
+## Phase 4 - Verification and deployment: DONE
 - Unit suite: 204 passed (13 files).
-- Typecheck / lint / production build: see final report.
-- Vercel preview: see final report (production promotion intentionally not done).
+- `npm run typecheck`: pass. `npm run lint`: pass (0 warnings/errors).
+- Production build (`npm run build`): pass.
+- Full Playwright regression (desktop + mobile, 2 workers): 75/76 passed.
+  The single failure (desktop Recruiter Mode evidence brief) passed on a
+  serial re-run - parallel-load flakiness, not a regression.
+- Vercel preview (Preview environment, production untouched):
+  **https://ai-portfolio-kezf7djg9-keeponn87-7349.vercel.app**
+  Verified `/`, `/recruiter`, `/lab`, `/projects/devhub-ai` all return 200.
+- Production alias (https://sandeep-ai-portfolio.vercel.app) still serves the
+  previous production deployment; no promotion was performed.
+
