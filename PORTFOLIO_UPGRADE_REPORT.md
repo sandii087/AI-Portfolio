@@ -192,7 +192,7 @@ Branch `feat/agentic-portfolio-v3` from `c1c94db`:
 ## 21. Deployment URLs
 
 - Production (unchanged by this upgrade): https://sandeep-ai-portfolio.vercel.app
-- Preview: **https://ai-portfolio-44s0j411v-keeponn87-7349.vercel.app** (latest) — deployed on the existing Vercel project `ai-portfolio` (team `keeponn87-7349`) from `feat/agentic-portfolio-v3`; no duplicate project was created. Verified in a real browser at 1440×900, 1024×768, 390×844 and 360×800 against the original production baseline: hero canvas frames change, sphere auto-rotates/drags/opens details, 0px overflow, no console errors. Recruiter Mode is session-only: results exist in the tab, “Clear results”/“Reset analysis” remove them (in-flight requests are aborted), and a reload shows none. **No production deployment was performed.** Promotion requires owner approval (§24).
+- Preview: **https://ai-portfolio-fk9r2tc19-keeponn87-7349.vercel.app** (latest) — deployed on the existing Vercel project `ai-portfolio` (team `keeponn87-7349`) from `feat/agentic-portfolio-v3`; no duplicate project was created. Verified in a real browser at 1440×900 and 360×800: hero canvas frames change, `Ask NEXA` launcher, NEXA header with “Intelligent Portfolio Agent”, `nexa@portfolio:~$` prompt and greeting, no profile photograph in the assistant, 0px overflow, no console errors; `/recruiter` exposes “Reset analysis”. Recruiter Mode is session-only: results exist in the tab, “Clear results”/“Reset analysis” remove them (in-flight requests are aborted), and a reload shows none. **No production deployment was performed.** Promotion requires owner approval (§24).
 
 ## 22. Actual API usage and costs
 
