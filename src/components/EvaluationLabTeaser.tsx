@@ -34,11 +34,14 @@ export default function EvaluationLabTeaser() {
         ))}
       </div>
 
-      <div className="mt-8">
-        <Link href="/lab" className="btn-primary">
-          Explore Interactive Lab →
-        </Link>
-      </div>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href="/lab" className="btn-primary">
+              Explore Interactive Lab →
+            </Link>
+            <Link href="/recruiter" className="btn-ghost">
+              Recruiter Mode →
+            </Link>
+          </div>
     </section>
   );
 }

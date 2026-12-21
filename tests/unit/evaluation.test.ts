@@ -25,8 +25,16 @@ describe("deterministic verdict engine", () => {
     expect(evaluateScenario(scenario)).toBe("needs-review");
   });
 
-  it("has exactly six synthetic scenarios covering all verdicts", () => {
-    expect(evaluationScenarios).toHaveLength(6);
+  it("includes 24 synthetic scenarios covering all verdicts and preserving the original six", () => {
+    expect(evaluationScenarios).toHaveLength(24);
+    expect(evaluationScenarios.slice(0, 6).map((s) => s.id)).toEqual([
+      "verified-execution",
+      "unsupported-claim",
+      "tool-failure",
+      "incorrect-answer",
+      "missing-evidence",
+      "unsafe-tool",
+    ]);
     expect(new Set(evaluationScenarios.map((s) => s.expectedVerdict))).toEqual(
       new Set(["pass", "fail", "needs-review"])
     );

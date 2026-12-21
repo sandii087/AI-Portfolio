@@ -43,8 +43,8 @@ export const TECHS: Tech[] = [
   { name: "JavaScript", category: "Languages", usage: "DevHub AI frontend, Sandy Mac assistant and web interfaces.", project: SANDY },
   { name: "TypeScript", category: "Languages", usage: "PhysioMotion AI, DevHub AI frontend and this portfolio.", project: PHYSIO },
   { name: "SQL", category: "Languages", usage: "Relational schema and query work in DevHub AI; IBM SQL credential.", project: DEVHUB },
-  { name: "HTML", category: "Languages", usage: "Semantic markup across all three projects." },
-  { name: "CSS", category: "Languages", usage: "Responsive styling in every project, now with Tailwind." },
+  { name: "HTML", category: "Languages", usage: "Semantic markup for web interfaces across the portfolio and projects." },
+  { name: "CSS", category: "Languages", usage: "Responsive styling across web interfaces, including Tailwind in this portfolio." },
 
   // Frontend
   { name: "React", category: "Frontend", usage: "Component architecture in DevHub AI and PhysioMotion AI.", project: PHYSIO },
@@ -55,29 +55,30 @@ export const TECHS: Tech[] = [
   { name: "Framer Motion", category: "Frontend", usage: "Page transitions and scroll reveals across this portfolio." },
 
   // Backend
-  { name: "Node.js", category: "Backend", usage: "Sandy Mac assistant runtime and DevHub tooling.", project: SANDY },
-  { name: "Express", category: "Backend", usage: "HTTP layer in DevHub AI services.", project: DEVHUB },
+  { name: "Node.js", category: "Backend", usage: "Sandy Mac assistant runtime and portfolio build/test tooling.", project: SANDY },
   { name: "FastAPI", category: "Backend", usage: "Python API layer for the DevHub AI application.", project: DEVHUB },
   { name: "REST APIs", category: "Backend", usage: "Core capability across all projects; documented OpenAPI routes.", project: DEVHUB },
   { name: "SQLAlchemy", category: "Backend", usage: "ORM models and migrations in the DevHub backend.", project: DEVHUB },
 
   // Databases
   { name: "PostgreSQL", category: "Databases", usage: "Primary relational store for DevHub AI.", project: DEVHUB },
+  { name: "Supabase", category: "Databases", usage: "Auth and row-level-security-scoped persistence in PhysioMotion AI.", project: PHYSIO },
   { name: "SQLite", category: "Databases", usage: "Local development and test databases." },
 
   // AI & Agents
-  { name: "AI Agents", category: "AI & Agents", usage: "Agent architecture in Sandy Mac and the seven-agent DevHub suite.", project: SANDY },
+  { name: "AI Agents", category: "AI & Agents", usage: "Bounded agent architecture in Sandy Mac and the portfolio assistant.", project: SANDY },
   { name: "Tool Calling", category: "AI & Agents", usage: "Structured command parsing and allowlisted tool execution in Sandy.", project: SANDY },
-  { name: "Agent Workflows", category: "AI & Agents", usage: "Multi-step review, planning and evaluation pipelines.", project: DEVHUB },
-  { name: "Prompt Engineering", category: "AI & Agents", usage: "Bounded prompts and output schemas for agent tasks." },
+  { name: "Model Context Protocol (MCP)", category: "AI & Agents", usage: "Server-side tool discovery boundary for the portfolio's Rival integration." },
+  { name: "Agent2Agent (A2A)", category: "AI & Agents", usage: "Rival A2A v0.3 adapter boundary for the portfolio assistant (requires a server runtime key to go live)." },
+  { name: "Agent Workflows", category: "AI & Agents", usage: "Multi-step evaluation and review procedures, not autonomous execution.", project: DEVHUB },
+  { name: "Prompt Engineering", category: "AI & Agents", usage: "Bounded prompts, explicit uncertainty and output schemas." },
   { name: "AI Evaluation", category: "AI & Agents", usage: "Evidence-based verdicts on agent outputs; Mercor evaluation experience." },
+  { name: "Rival", category: "AI & Agents", usage: "Portfolio assistant agent configuration with five specialist roles and knowledge entries; live A2A calls require the server key." },
 
   // Developer Tools
   { name: "Git", category: "Developer Tools", usage: "Version control for every project." },
   { name: "GitHub", category: "Developer Tools", usage: "Repositories, CI workflows and collaboration.", project: DEVHUB },
   { name: "VS Code", category: "Developer Tools", usage: "Primary editor." },
-  { name: "Postman", category: "Developer Tools", usage: "Manual API testing of REST endpoints." },
-  { name: "OpenCode", category: "Developer Tools", usage: "Agentic coding and AI evaluation workflows." },
   { name: "Electron", category: "Developer Tools", usage: "Desktop shell for the Sandy Mac AI Assistant.", project: SANDY },
   { name: "npm", category: "Developer Tools", usage: "Package management across the JS/TS projects." },
 
@@ -88,7 +89,7 @@ export const TECHS: Tech[] = [
   { name: "GitHub Actions", category: "Cloud & Deployment", usage: "CI workflows for tests and checks.", project: DEVHUB },
 
   // Testing
-  { name: "Playwright", category: "Testing", usage: "Desktop and mobile end-to-end suites in all three projects." },
+  { name: "Playwright", category: "Testing", usage: "Desktop and mobile browser tests for the portfolio; UI tests are not claimed for Sandy's macOS shell." },
   { name: "pytest", category: "Testing", usage: "Backend API and schema tests in DevHub AI.", project: DEVHUB },
   { name: "Vitest", category: "Testing", usage: "Unit and component tests across the projects." },
   { name: "Unit Testing", category: "Testing", usage: "Parser, evaluation and component-level coverage." },

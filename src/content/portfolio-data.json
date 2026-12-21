@@ -452,7 +452,7 @@
         "evaluation lab",
         "test"
       ],
-      "answer": "As an assistant, I can explain the Evaluation Lab: six synthetic cases show how a verdict is derived from evidence, tool success and answer correctness. It is deterministic demo data, not a live AI call.",
+      "answer": "As an assistant, I can explain the Evaluation Lab: 24 synthetic cases show how a verdict is derived from evidence, tool success and answer correctness. It is deterministic demo data, not a live AI call.",
       "source": "/lab",
       "sourceLabel": "Evaluation Lab"
     },

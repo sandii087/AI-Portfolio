@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import ArchitectureDiagram from "@/components/ArchitectureDiagram";
+import SandyTraceSimulator from "@/components/SandyTraceSimulator";
 import { portfolio, projectBySlug } from "@/content/portfolio";
 
 export function generateStaticParams() {
@@ -18,7 +20,21 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = projectBySlug(slug);
   if (!project) return { title: "Project not found" };
-  return { title: `${project.title} — Case Study`, description: `${project.problem} ${project.solution}` };
+  const siteUrl = portfolio.portfolioUrl.replace(/\/$/, "");
+  const title = `${project.title} — Case Study`;
+  const description = `${project.problem} ${project.solution}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: {
+      title: `${title} | ${portfolio.name}`,
+      description,
+      url: `${siteUrl}/projects/${project.slug}`,
+      type: "article",
+    },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 const screenshots: Record<string, { src: string; alt: string }> = {
@@ -113,26 +129,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </figure>
           )}
 
-          {project.slug === "sandy-mac-ai-assistant" && (
-            <div className="glass mt-8 rounded-3xl p-6 sm:p-8">
-              <p className="eyebrow">Original sample trace · no device commands executed</p>
-              <div className="mt-4 grid gap-3 font-mono text-xs leading-7 text-white/70 sm:grid-cols-2">
-                <div className="rounded-xl border border-white/10 bg-[#080c0d] p-4">
-                  <p className="text-emerald-200">› Open Finder</p>
-                  <p>› parsed: open-app(name=Finder)</p>
-                  <p>› allowlist: approved</p>
-                  <p className="text-amber-200">› result: timed out (sample)</p>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-[#080c0d] p-4">
-                  <p className="text-emerald-200">Parser tests: 5/5 pass</p>
-                  <p className="mt-2 text-white/70">
-                    These test text parsing and boundaries only. macOS UI, permissions and live AI
-                    adapters are not verified here.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+          <ArchitectureDiagram slug={project.slug} />
+
+          {project.slug === "sandy-mac-ai-assistant" && <SandyTraceSimulator />}
 
           <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_0.55fr]">
             <div className="glass rounded-3xl px-7 py-8 sm:px-10">

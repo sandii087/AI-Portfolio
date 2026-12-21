@@ -7,7 +7,21 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Evaluation Lab",
   description:
-    "Inspect deterministic agent-evaluation verdicts: request, tool action, evidence and outcome.",
+    "Inspect deterministic agent-evaluation verdicts across 24 synthetic scenarios: request, tool action, evidence, rule trace and outcome.",
+  alternates: { canonical: "/lab" },
+  openGraph: {
+    title: "Evaluation Lab | Sandeep Yadav",
+    description:
+      "Inspect deterministic agent-evaluation verdicts across 24 synthetic scenarios: request, tool action, evidence and outcome.",
+    url: "/lab",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Evaluation Lab | Sandeep Yadav",
+    description:
+      "Inspect deterministic agent-evaluation verdicts across 24 synthetic scenarios: request, tool action, evidence and outcome.",
+  },
 };
 
 export default function LabPage() {
@@ -22,7 +36,7 @@ export default function LabPage() {
               <p className="eyebrow">Interactive demonstration</p>
               <h1 className="section-title mt-4">Evaluation Lab</h1>
               <p className="muted mt-5 max-w-2xl">
-                Six synthetic cases trace how an answer is checked against evidence. Verdicts come
+                24 synthetic cases trace how an answer is checked against evidence. Verdicts come
                 from fixed rules, so the same scenario always produces the same result.
               </p>
             </div>

@@ -6,6 +6,7 @@ import EvaluationLabTeaser from "@/components/EvaluationLabTeaser";
 import StackSection from "@/components/StackSection";
 import Experience from "@/components/Experience";
 import CurrentWork from "@/components/CurrentWork";
+import GitHubActivity from "@/components/GitHubActivity";
 import Certifications from "@/components/Certifications";
 import EducationSkills from "@/components/EducationSkills";
 import Contact from "@/components/Contact";
@@ -23,6 +24,7 @@ export default function Home() {
         <EvaluationLabTeaser />
         <StackSection />
         <CurrentWork />
+        <GitHubActivity />
         <Certifications />
         <EducationSkills />
         <Contact />
