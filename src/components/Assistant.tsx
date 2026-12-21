@@ -8,7 +8,14 @@ import { actionSummary, type PortfolioAction } from "@/lib/actions";
 import { dispatchPortfolioAction } from "@/lib/portfolio-controller";
 import SafeMarkdown from "@/components/SafeMarkdown";
 import NexaAvatar from "@/components/NexaAvatar";
-import { appendTranscript, collectSpeechResults, type SpeechResultLike } from "@/lib/voice";
+import {
+  appendTranscript,
+  chunkForSpeech,
+  collectSpeechResults,
+  pickBestVoice,
+  sanitizeForSpeech,
+  type SpeechResultLike,
+} from "@/lib/voice";
 
 type ActivityEvent = {
   step: string;
@@ -183,7 +190,7 @@ export default function Assistant() {
           /* storage can be unavailable */
         }
         const storedVoice = stored ? available.find((voice) => voice.name === stored) : undefined;
-        return (storedVoice ?? pickBestVoice(available))?.name ?? current;
+        return (storedVoice ?? pickBestVoice(available) ?? available[0])?.name ?? current;
       });
     };
     loadVoices();
@@ -247,6 +254,8 @@ export default function Assistant() {
         /* already stopped */
       }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        speechTokenRef.current += 1;
+        speechQueueRef.current = [];
         window.speechSynthesis.cancel();
       }
     };
@@ -256,27 +265,64 @@ export default function Assistant() {
     setMessages((current) => [...current, message]);
   }
 
-  function speak(text: string) {
-    if (!voiceOutput) return;
+  function stopSpeaking() {
+    speechTokenRef.current += 1;
+    speechQueueRef.current = [];
+    setSpeaking(false);
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+  }
+
+  function speak(text: string, options: { force?: boolean } = {}) {
+    if (!options.force && !voiceOutputRef.current) return;
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     // NEXA must never listen to its own voice.
     stopDictation();
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(
-        text.replace(/```[\s\S]*?```/g, " code block ").slice(0, 600)
-      );
-      utterance.lang = "en-US";
-      utterance.rate = 1;
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setVoiceNotice("Browser speech output is not available right now.");
-    }
-  }
+    const chunks = chunkForSpeech(sanitizeForSpeech(text));
+    if (chunks.length === 0) return;
+    // Cancel anything already playing so utterances never overlap.
+    stopSpeaking();
+    const token = speechTokenRef.current;
+    const synth = window.speechSynthesis;
+    speechQueueRef.current = chunks;
 
-  function stopSpeaking() {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+    const playNext = () => {
+      if (token !== speechTokenRef.current) return;
+      const next = speechQueueRef.current.shift();
+      if (!next) {
+        setSpeaking(false);
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(next);
+      const available = synth.getVoices();
+      const voice =
+        available.find((entry) => entry.name === voiceNameRef.current) ?? pickBestVoice(available);
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      } else {
+        utterance.lang = "en-US";
+      }
+      // Neutral pitch and near-natural pace: no robotic effects.
+      utterance.rate = 1.02;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      utterance.onend = () => {
+        if (token === speechTokenRef.current) playNext();
+      };
+      utterance.onerror = () => {
+        if (token !== speechTokenRef.current) return;
+        speechQueueRef.current = [];
+        setSpeaking(false);
+      };
+      setSpeaking(true);
+      synth.speak(utterance);
+    };
+
+    // Defer one tick so Chrome finishes processing cancel() before speaking.
+    window.setTimeout(() => {
+      if (token === speechTokenRef.current) playNext();
+    }, 0);
   }
 
   function toggleReadAloud() {
@@ -285,25 +331,35 @@ export default function Assistant() {
       return;
     }
     const next = !voiceOutput;
+    voiceOutputRef.current = next;
     setVoiceOutput(next);
     if (!next) {
-      window.speechSynthesis.cancel();
+      stopSpeaking();
     } else {
       // Short spoken introduction so voice users hear the agent's identity.
-      stopDictation();
-      try {
-        window.speechSynthesis.cancel();
-        const intro = new SpeechSynthesisUtterance(
-          "Hi, I'm NEXA, the Intelligent Portfolio Agent. I'll read responses aloud."
-        );
-        intro.lang = "en-US";
-        window.speechSynthesis.speak(intro);
-      } catch {
-        setVoiceNotice("Browser speech output is not available right now.");
-        return;
-      }
+      speak("Hi, I'm NEXA, the Intelligent Portfolio Agent. I'll read responses aloud.", {
+        force: true,
+      });
     }
     setVoiceNotice("");
+  }
+
+  function chooseVoice(name: string) {
+    voiceNameRef.current = name;
+    setVoiceName(name);
+    try {
+      window.localStorage.setItem("nexa-voice", name);
+    } catch {
+      /* storage can be unavailable */
+    }
+  }
+
+  function previewVoice() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setVoiceNotice("Browser speech output is not supported in this browser.");
+      return;
+    }
+    speak("Hi, I'm NEXA. This is a preview of the selected voice.", { force: true });
   }
 
   function startDictation() {
@@ -623,6 +679,45 @@ export default function Assistant() {
                 {messages.length} msg{messages.length === 1 ? "" : "s"}
               </span>
             </div>
+
+            {speechSupported && (
+              <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-2 font-mono text-[10px] text-white/50">
+                <span className="uppercase tracking-[0.16em] text-white/40">voice</span>
+                <select
+                  aria-label="NEXA voice"
+                  value={voiceName}
+                  onChange={(event) => chooseVoice(event.target.value)}
+                  className="min-w-0 max-w-[190px] flex-1 rounded-full border border-white/10 bg-[#0a120f] px-2.5 py-1 text-[10px] text-white/70 outline-none focus:border-emerald-200/40"
+                >
+                  {voices.length === 0 && <option value="">System default</option>}
+                  {voices.map((voice) => (
+                    <option
+                      key={`${voice.name}-${voice.lang}`}
+                      value={voice.name}
+                      className="bg-[#0a120f]"
+                    >
+                      {voice.name} ({voice.lang})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={previewVoice}
+                  className="rounded-full border border-white/10 px-2.5 py-1 text-white/65 hover:border-emerald-200/40 hover:text-white"
+                >
+                  ▶ Preview
+                </button>
+                {speaking && (
+                  <button
+                    type="button"
+                    onClick={stopSpeaking}
+                    className="rounded-full border border-amber-300/40 px-2.5 py-1 text-amber-200 hover:bg-amber-300/10"
+                  >
+                    ■ Stop voice
+                  </button>
+                )}
+              </div>
+            )}
 
             <div
               ref={historyRef}

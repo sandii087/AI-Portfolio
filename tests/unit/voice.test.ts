@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   appendTranscript,
+  chunkForSpeech,
   collectSpeechResults,
   normalizeSpeechText,
+  pickBestVoice,
+  sanitizeForSpeech,
+  scoreVoice,
   type SpeechResultLike,
 } from "@/lib/voice";
 
@@ -72,5 +76,97 @@ describe("appendTranscript", () => {
 
   it("ignores blank additions", () => {
     expect(appendTranscript("hello", "   ")).toBe("hello");
+  });
+});
+
+describe("pickBestVoice", () => {
+  const voices = [
+    { name: "Albert", lang: "en-US", localService: true },
+    { name: "Samantha", lang: "en-US", localService: true },
+    { name: "Google US English", lang: "en-US", localService: false },
+    { name: "Microsoft Aria Online (Natural) - English (United States)", lang: "en-US" },
+    { name: "Thomas", lang: "fr-FR", localService: true },
+  ];
+
+  it("prefers a natural English voice and avoids robotic ones", () => {
+    expect(pickBestVoice(voices)?.name).toContain("Aria");
+  });
+
+  it("ignores non-English voices", () => {
+    expect(scoreVoice({ name: "Thomas", lang: "fr-FR" })).toBe(-100);
+    expect(pickBestVoice([{ name: "Thomas", lang: "fr-FR" }])).toBeNull();
+  });
+
+  it("penalizes novelty voices", () => {
+    expect(scoreVoice({ name: "Zarvox", lang: "en-US" })).toBeLessThan(
+      scoreVoice({ name: "Samantha", lang: "en-US" })
+    );
+  });
+
+  it("returns null for an empty list", () => {
+    expect(pickBestVoice([])).toBeNull();
+  });
+});
+
+describe("sanitizeForSpeech", () => {
+  it("removes markdown and code while keeping prose", () => {
+    const cleaned = sanitizeForSpeech(
+      "## Summary\n\n**Great** work on `actions.ts`.\n\n```ts\nconst x = 1;\n```\n\n- next item"
+    );
+    expect(cleaned).toContain("Summary");
+    expect(cleaned).toContain("Great work on actions.ts.");
+    expect(cleaned).toContain("(code)");
+    expect(cleaned).toContain("next item");
+    expect(cleaned).not.toContain("```");
+    expect(cleaned).not.toContain("##");
+  });
+
+  it("drops link targets but keeps labels", () => {
+    expect(sanitizeForSpeech("See [the report](https://example.com/x) now.")).toBe(
+      "See the report now."
+    );
+    expect(sanitizeForSpeech("Read https://example.com for more.")).toBe("Read link for more.");
+  });
+
+  it("expands abbreviations that TTS would mangle", () => {
+    const cleaned = sanitizeForSpeech("NEXA uses MCP, A2A, FastAPI and PostgreSQL.");
+    expect(cleaned).toContain("Nexa");
+    expect(cleaned).toContain("M C P");
+    expect(cleaned).toContain("A to A");
+    expect(cleaned).toContain("Fast A P I");
+    expect(cleaned).toContain("Postgres Q L");
+  });
+
+  it("normalizes whitespace and punctuation spacing", () => {
+    expect(sanitizeForSpeech("Hello   world ,  again !")).toBe("Hello world, again!");
+  });
+});
+
+describe("chunkForSpeech", () => {
+  it("returns no chunks for empty text", () => {
+    expect(chunkForSpeech("   ")).toEqual([]);
+  });
+
+  it("groups short sentences and keeps punctuation", () => {
+    const chunks = chunkForSpeech("First sentence. Second sentence! Third?");
+    expect(chunks).toEqual(["First sentence. Second sentence! Third?"]);
+  });
+
+  it("honours the maximum length", () => {
+    const text = "One two three four five six seven eight nine ten. ".repeat(12);
+    const chunks = chunkForSpeech(text, 60);
+    expect(chunks.length).toBeGreaterThan(1);
+    for (const chunk of chunks) {
+      expect(chunk.length).toBeLessThanOrEqual(60);
+      expect(chunk.trim()).toBe(chunk);
+    }
+    expect(chunks.join(" ")).toContain("One two three");
+  });
+
+  it("splits a very long sentence at clause boundaries", () => {
+    const long = `${"alpha ".repeat(30)}, ${"beta ".repeat(30)}.`;
+    const chunks = chunkForSpeech(long, 80);
+    expect(chunks.length).toBeGreaterThan(1);
+    for (const chunk of chunks) expect(chunk.length).toBeLessThanOrEqual(80);
   });
 });
