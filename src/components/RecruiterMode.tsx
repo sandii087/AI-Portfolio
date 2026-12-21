@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ROLE_PRESETS,
@@ -51,6 +51,10 @@ export default function RecruiterMode() {
   const [audience, setAudience] = useState<"recruiter" | "engineer" | "general">("recruiter");
   const [length, setLength] = useState<"short" | "medium">("medium");
   const [copied, setCopied] = useState("");
+  const inFlight = useRef<AbortController | null>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => () => inFlight.current?.abort(), []);
 
   async function analyze(event: React.FormEvent) {
     event.preventDefault();
@@ -60,11 +64,15 @@ export default function RecruiterMode() {
       setError("Paste a job description of at least 20 characters or choose a role preset.");
       return;
     }
+    inFlight.current?.abort();
+    const controller = new AbortController();
+    inFlight.current = controller;
     setLoading(true);
     try {
       const res = await fetch("/api/recruiter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           jobDescription,
           ...(presetId ? { presetId } : {}),
@@ -75,10 +83,30 @@ export default function RecruiterMode() {
       setResponse(data as RecruiterResponse);
       setCopied("");
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(err instanceof Error ? err.message : "Matching failed. Please try again.");
     } finally {
-      setLoading(false);
+      if (inFlight.current === controller) {
+        inFlight.current = null;
+        setLoading(false);
+      }
     }
+  }
+
+  function clearResults() {
+    inFlight.current?.abort();
+    inFlight.current = null;
+    setLoading(false);
+    setResponse(null);
+    setError("");
+    setCopied("");
+  }
+
+  function resetAnalysis() {
+    clearResults();
+    setPresetId("");
+    setJobDescription("");
+    descriptionRef.current?.focus();
   }
 
   async function copyBrief() {
@@ -160,15 +188,17 @@ export default function RecruiterMode() {
           </label>
           <textarea
             id="job-description"
+            ref={descriptionRef}
             value={jobDescription}
             onChange={(event) => setJobDescription(event.target.value)}
             maxLength={6000}
             rows={7}
+            autoComplete="off"
             placeholder="Paste the role description or list of requirements. Text is sent for this request only and is not stored."
             className="mt-3 w-full rounded-2xl border border-white/10 bg-[#070b0c] p-4 text-sm leading-7 text-white outline-none placeholder:text-white/60 focus:border-emerald-200/40"
           />
           <div className="mt-1 flex justify-between font-mono text-[10px] text-white/60">
-            <span>Processed in memory · never saved to browser storage</span>
+            <span>Processed in memory · never saved to browser storage · results live only in this tab</span>
             <span>{jobDescription.length} / 6000</span>
           </div>
         </div>
@@ -179,9 +209,17 @@ export default function RecruiterMode() {
           </p>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-4">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <button type="submit" disabled={loading} className="btn-primary disabled:opacity-50">
             {loading ? "Mapping evidence…" : "Map evidence"}
+          </button>
+          <button
+            type="button"
+            onClick={resetAnalysis}
+            disabled={!response && !error && !jobDescription && !presetId}
+            className="btn-ghost !px-4 !py-2.5 !text-xs disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Reset analysis
           </button>
           <span className="text-[11px] text-white/60">
             Deterministic rules only · no model called · no percentage score
@@ -206,10 +244,20 @@ export default function RecruiterMode() {
                 <button type="button" onClick={downloadBrief} className="btn-ghost !px-3 !py-2 !text-[11px]">
                   Download .md
                 </button>
+                <button
+                  type="button"
+                  onClick={clearResults}
+                  className="rounded-full border border-rose-300/35 bg-rose-400/10 px-3 py-2 text-[11px] font-medium text-rose-100 transition-colors hover:border-rose-300/60 hover:bg-rose-400/20"
+                >
+                  Clear results
+                </button>
               </div>
             </div>
             <p className="mt-4 text-sm leading-7 text-white/75">{response.result.summary}</p>
             <p className="mt-3 text-xs leading-6 text-white/65">{response.result.disclosure}</p>
+            <p className="mt-2 font-mono text-[10px] leading-5 text-white/60">
+              Session-only result · nothing is published or saved · cleared on reload, “Clear results” or “Reset analysis”
+            </p>
             <div className="mt-5 flex flex-wrap gap-3 font-mono text-[11px]">
               <span className="rounded-full border border-emerald-300/35 px-3 py-1.5 text-emerald-200">
                 {response.result.documentedCount} with documented evidence

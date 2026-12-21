@@ -358,6 +358,20 @@ test("recruiter mode maps evidence and explicit gaps without ATS percentages", a
     page.getByRole("button", { name: "Download .md" }).click(),
   ]);
   expect(download.suggestedFilename()).toBe("sandeep-yadav-evidence-brief.md");
+
+  await page.getByRole("button", { name: "Clear results" }).click();
+  await expect(page.getByText("Evidence brief", { exact: true })).toHaveCount(0);
+  await expect(page.locator("main [role=alert]")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Reset analysis" }).click();
+  await expect(textarea).toHaveValue("");
+  await expect(page.getByRole("button", { name: "AI Evaluation Engineer" })).toHaveAttribute(
+    "aria-pressed",
+    "false"
+  );
+
+  await page.reload();
+  await expect(page.getByText("Evidence brief", { exact: true })).toHaveCount(0);
 });
 
 test("evaluation lab exposes 24 synthetic scenarios, comparison, custom traces and report export", async ({ page }) => {
