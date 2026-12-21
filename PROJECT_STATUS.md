@@ -35,8 +35,8 @@ Verification (2026-12-21): typecheck ✓ · lint ✓ 0 warnings · unit 184/184 
 ## Deployment
 
 - Vercel project: existing `ai-portfolio` (team `keeponn87-7349`). No duplicate project created.
-- Preview URL: **https://ai-portfolio-ot3lwosdq-keeponn87-7349.vercel.app** (deployed 2026-12-21 from `feat/agentic-portfolio-v3`).
-- Preview verified against production baseline in a browser at 1440×900, 1024×768, 390×844 and 360×800: hero canvas frames change (real animation), technology sphere auto-rotates and responds to drag, technology details open, 0px horizontal overflow, no console/page errors.
+- Preview URL: **https://ai-portfolio-44s0j411v-keeponn87-7349.vercel.app** (latest; deployed 2026-12-21 from `feat/agentic-portfolio-v3`, includes the Recruiter Mode clear/reset controls).
+- Preview verified against production baseline in a browser at 1440×900, 1024×768, 390×844 and 360×800: hero canvas frames change (real animation), technology sphere auto-rotates and responds to drag, technology details open, 0px horizontal overflow, no console/page errors. On the live preview `/recruiter`: mapping works, “Clear results” removes the brief, “Reset analysis” clears the preset and textarea, and no result survives a reload.
 - Production promotion: **awaiting owner approval** (no production deployment performed).
 
 ## Known limitations
