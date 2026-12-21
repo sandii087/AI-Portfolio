@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 const FORBIDDEN = ["230+", "github.io", "Class XII", "awaiting deployment approval", "no other projects"];
 
@@ -271,4 +271,350 @@ test("assistant answers a naturally phrased question via fallback or gemini", as
   await input.press("Enter");
   await expect(page.getByText(/Software Engineer specializing in Full-Stack/i).last()).toBeVisible({ timeout: 15000 });
   await expect(page.getByText(/gemini|local search/i).last()).toBeVisible();
+});
+
+
+/* ---------- V3 agentic portfolio flows ---------- */
+
+async function openAssistant(page: Page) {
+  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
+  const panel = page.getByRole("region", { name: /Sandeep's AI assistant/i });
+  const launcher = page.getByRole("button", { name: /Ask my assistant/i });
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const expanded = await launcher.getAttribute("aria-expanded").catch(() => null);
+    if (expanded === "true" && (await panel.isVisible().catch(() => false))) break;
+    await page.keyboard.press("Control+k");
+    await page.waitForTimeout(150);
+  }
+  await expect(panel).toBeVisible();
+  await expect(input).toBeVisible();
+  return panel;
+}
+
+async function closeAssistant(page: Page) {
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("region", { name: /Sandeep's AI assistant/i })).toBeHidden();
+}
+
+async function openPalette(page: Page) {
+  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    if (await dialog.isVisible().catch(() => false)) break;
+    await page.keyboard.press("Control+Shift+K");
+    await page.waitForTimeout(250);
+  }
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+async function askAssistant(page: Page, question: string) {
+  const panel = await openAssistant(page);
+  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
+  const copies = panel.getByRole("button", { name: "Copy assistant response" });
+  const before = await copies.count();
+  await input.fill(question);
+  await input.press("Enter");
+  await expect(copies).toHaveCount(before + 1, { timeout: 15000 });
+  return panel;
+}
+
+test("recruiter mode maps evidence and explicit gaps without ATS percentages", async ({ page }) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/recruiter");
+  await expect(page.getByRole("heading", { level: 1, name: "Recruiter Mode" })).toBeVisible();
+  await expect(page.getByText(/Transparent evidence mapping — not an ATS/)).toBeVisible();
+  await expect(page.getByText(/No ATS score, percentage match, ranking or hiring prediction/i)).toBeVisible();
+
+  const textarea = page.getByLabel(/Paste a job description/i);
+  await textarea.fill("short");
+  await page.getByRole("button", { name: "Map evidence" }).click();
+  await expect(page.locator("main [role=alert]")).toContainText("at least 20 characters");
+
+  await page.getByRole("button", { name: "AI Evaluation Engineer" }).click();
+  await page.getByRole("button", { name: "Map evidence" }).click();
+  await expect(page.getByText("Evidence brief", { exact: true })).toBeVisible();
+  await expect(page.getByText(/with documented evidence/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Suggested technical interview questions" })).toBeVisible();
+
+  await page.getByRole("button", { name: "AI Evaluation Engineer" }).click();
+  await textarea.fill(
+    "Requirements:\n- Python and FastAPI backend experience\n- Kubernetes and Terraform deployment\n- AI evaluation and agent traces"
+  );
+  await page.getByRole("button", { name: "Map evidence" }).click();
+  await expect(page.getByText(/insufficient evidence/i).first()).toBeVisible();
+  await expect(
+    page.getByText(/No verified project evidence for this cloud or orchestration technology/i).first()
+  ).toBeVisible();
+
+  const bodyText = await page.locator("main").innerText();
+  expect(bodyText).not.toMatch(/\d+\s*%/);
+  expect(bodyText).not.toMatch(/ATS\s*(score|match)\s*[:=]\s*\d+/i);
+
+  await page.getByRole("button", { name: "Copy summary" }).click();
+  await expect(page.getByText("summary copied", { exact: true })).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download .md" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("sandeep-yadav-evidence-brief.md");
+});
+
+test("evaluation lab exposes 24 synthetic scenarios, comparison, custom traces and report export", async ({ page }) => {
+  await page.goto("/lab");
+  await expect(page.getByText("Showing 24 of 24 synthetic scenarios")).toBeVisible();
+
+  const scenarioGroup = page.getByRole("group", { name: "Synthetic scenarios" });
+  expect(await scenarioGroup.getByRole("button").count()).toBe(24);
+  await page.locator("#lab-verdict").selectOption("fail");
+  const failCount = await scenarioGroup.getByRole("button").count();
+  expect(failCount).toBeGreaterThan(0);
+  expect(failCount).toBeLessThan(24);
+  await page.getByRole("button", { name: "reset filters" }).click();
+  await expect(page.getByText("Showing 24 of 24 synthetic scenarios")).toBeVisible();
+
+  await page.getByRole("tab", { name: "Compare" }).click();
+  await expect(page.getByRole("heading", { name: "Side-by-side comparison" })).toBeVisible();
+  await expect(page.getByText("Structural differences")).toBeVisible();
+  await page.locator("#compare-b").selectOption("verified-execution");
+  await expect(page.getByText("No rule-trace checks differ between these scenarios.")).toBeVisible();
+
+  await page.getByRole("tab", { name: "Custom trace" }).click();
+  await expect(page.getByRole("heading", { name: "Evaluate a custom synthetic trace" })).toBeVisible();
+  await page.getByLabel(/User request/).fill("Check order A-1 status.");
+  await page.getByLabel(/AI response/).fill("Order A-1 shipped.");
+  await page.getByLabel(/Evidence lines/).fill("Order A-1 status is shipped.");
+  await page.getByRole("button", { name: "Evaluate trace" }).click();
+  await expect(page.getByRole("heading", { name: "Custom trace", exact: true })).toBeVisible();
+  await expect(page.getByText("NEEDS REVIEW", { exact: true })).toBeVisible();
+
+  await page.getByLabel("claims grounded").selectOption("true");
+  await page.getByLabel("answer correct").selectOption("true");
+  await page.getByRole("button", { name: "Evaluate trace" }).click();
+  await expect(page.getByText("PASS", { exact: true })).toBeVisible();
+  await expect(page.getByText("NEEDS REVIEW", { exact: true })).toHaveCount(0);
+
+  await page.getByLabel(/Tool arguments/).fill("[1,2]");
+  await page.getByRole("button", { name: "Evaluate trace" }).click();
+  await expect(page.locator("main ul[role=alert]")).toContainText("flat JSON object");
+
+  await page.getByRole("tab", { name: "Report export" }).click();
+  await expect(page.getByRole("heading", { name: "Deterministic evaluation report" })).toBeVisible();
+  const preview = page.locator("pre");
+  await expect(preview).toContainText("Synthetic demonstration data");
+  await expect(preview).toContainText("Scenarios: 24");
+  await page.locator("#report-format").selectOption("json");
+  await expect(preview).toContainText('"repeatable": true');
+  await expect(preview).toContainText('"total": 24');
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download report" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("agent-evaluation-report.json");
+});
+
+test("command palette navigates to pages and opens the assistant", async ({ page }) => {
+  await page.goto("/");
+  const dialog = await openPalette(page);
+  const input = dialog.getByPlaceholder(/Jump to a section/);
+  await input.fill("recruiter");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/recruiter$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Recruiter Mode" })).toBeVisible();
+
+  const dialogAgain = await openPalette(page);
+  await dialogAgain.getByPlaceholder(/Jump to a section/).fill("assistant");
+  await dialogAgain.getByRole("button", { name: /Ask the portfolio assistant/ }).click();
+  await expect(page.getByLabel(/Ask Sandeep's AI assistant/i)).toBeVisible();
+});
+
+test("assistant reports provider honesty, real activity and supports copy, maximize and stop/retry", async ({ page }) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const panel = await askAssistant(page, "What can Sandy do?");
+  await expect(panel.getByText(/Rival A2A \/ Gemini when configured/)).toBeVisible();
+  await expect(panel.getByText("local search", { exact: true }).first()).toBeVisible();
+  await expect(panel.getByText(/allowlisted actions/i).first()).toBeVisible();
+
+  await panel.getByText(/Activity \(\d+ steps\)/).click();
+  await expect(panel.getByText(/32 tools registered/)).toBeVisible();
+  await expect(panel.getByText(/input-validation/)).toBeVisible();
+
+  await panel.getByRole("button", { name: "Copy assistant response" }).last().click();
+  await expect(panel.getByText("copied", { exact: true })).toBeVisible();
+
+  await panel.getByRole("button", { name: "Maximize assistant" }).click();
+  await expect(panel.getByRole("button", { name: "Minimize assistant" })).toBeVisible();
+  await panel.getByRole("button", { name: "Minimize assistant" }).click();
+
+  let hold = true;
+  await page.route("**/api/ask", async (route) => {
+    if (hold) await new Promise((resolve) => setTimeout(resolve, 1800));
+    try {
+      await route.continue();
+    } catch {
+      // Request may already have been aborted by the Stop button.
+    }
+  });
+  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
+  await input.fill("What is Sandy?");
+  await input.press("Enter");
+  await expect(panel.getByText(/thinking…/)).toBeVisible();
+  await panel.getByRole("button", { name: /Stop/ }).click();
+  await expect(panel.getByText(/Request stopped before a response/)).toBeVisible();
+  await expect(panel.getByText("stopped", { exact: true })).toBeVisible();
+
+  hold = false;
+  await page.unroute("**/api/ask");
+  const retry = panel.getByRole("button", { name: /Retry/ });
+  await expect(retry).toBeEnabled();
+  await retry.click();
+  await expect(panel.getByText(/allowlisted/i).last()).toBeVisible({ timeout: 15000 });
+  await expect(panel.getByText("stopped", { exact: true })).toHaveCount(0);
+});
+
+test("assistant actions control the 3D scene and manual input overrides them", async ({ page }) => {
+  await page.goto("/");
+  await askAssistant(page, "Pause the 3D scene");
+  const scene = page.locator("#top [data-scene-paused]").first();
+  await expect(scene).toHaveAttribute("data-scene-paused", "true");
+
+  await closeAssistant(page);
+  const canvas = page.locator("#top canvas").first();
+  await canvas.dispatchEvent("pointerdown", { pointerId: 1, clientX: 20, clientY: 20, button: 0 });
+  await expect(scene).toHaveAttribute("data-scene-paused", "false");
+
+  await askAssistant(page, "Highlight the 3D scene amber");
+  await expect(scene).toHaveAttribute("data-scene-highlight", "amber");
+  await askAssistant(page, "Slow down the 3D scene");
+  await expect(scene).toHaveAttribute("data-scene-speed", "0.67");
+  await askAssistant(page, "Reset the 3D view");
+  await expect(scene).toHaveAttribute("data-scene-speed", "1");
+  await expect(scene).toHaveAttribute("data-scene-highlight", "emerald");
+  await expect(scene).toHaveAttribute("data-scene-paused", "false");
+});
+
+test("assistant actions control the technology sphere and manual input overrides them", async ({ page }) => {
+  await page.goto("/");
+  await askAssistant(page, "Pause the technology sphere");
+  const sphere = page.getByRole("group", { name: /technology sphere/i });
+  await sphere.scrollIntoViewIfNeeded();
+  const python = sphere.getByRole("button", { name: "Python", exact: true });
+  await expect(page.getByRole("button", { name: "resume rotation" })).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(150);
+  const frozen = await python.getAttribute("style");
+  await page.waitForTimeout(650);
+  expect(await python.getAttribute("style")).toBe(frozen);
+
+  await closeAssistant(page);
+  let box = await sphere.boundingBox();
+  expect(box).not.toBeNull();
+  if (box) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 110, box.y + box.height / 2 + 50, { steps: 8 });
+    await page.mouse.up();
+  }
+  await expect(page.getByRole("button", { name: "pause rotation" })).toHaveAttribute("aria-pressed", "false");
+
+  await askAssistant(page, "Rotate the technology sphere left slowly");
+  await expect(sphere).toHaveAttribute("data-ai-rotation", "left:0.5");
+  await closeAssistant(page);
+  box = await sphere.boundingBox();
+  if (box) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 90, box.y + box.height / 2 - 40, { steps: 6 });
+    await page.mouse.up();
+  }
+  await expect(sphere).toHaveAttribute("data-ai-rotation", "none");
+
+  await askAssistant(page, "Highlight Python skills");
+  await expect(sphere).toHaveAttribute("data-focused", "Python");
+  await expect(page.locator("#stack").getByRole("heading", { name: "Python", exact: true })).toBeVisible();
+
+  await askAssistant(page, "Reset the 3D view");
+  await expect(sphere).toHaveAttribute("data-focused", "");
+  await expect(sphere).toHaveAttribute("data-ai-rotation", "none");
+  await expect(page.locator("#stack").getByRole("heading", { name: "Python", exact: true })).toHaveCount(0);
+});
+
+test("assistant highlight action marks a project card and manual input clears it", async ({ page }) => {
+  await page.goto("/");
+  await askAssistant(page, "Show DevHub");
+  const card = page.locator('[data-project-card="devhub-ai"]');
+  await expect(card).toHaveAttribute("data-ai-highlighted", "true");
+  await closeAssistant(page);
+  await card.dispatchEvent("pointerdown", { pointerId: 1, clientX: 10, clientY: 10 });
+  await expect(card).toHaveAttribute("data-ai-highlighted", "false");
+});
+
+test("assistant can open an approved project case study", async ({ page }) => {
+  await page.goto("/");
+  await openAssistant(page);
+  const input = page.getByLabel(/Ask Sandeep's AI assistant/i);
+  await input.fill("Open PhysioMotion");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/projects\/physiomotion-ai$/, { timeout: 15000 });
+  await expect(page.getByRole("heading", { level: 1, name: "PhysioMotion AI" })).toBeVisible();
+});
+
+test("project cards and case studies show conceptual architecture diagrams", async ({ page }) => {
+  await page.goto("/");
+  const devhubDiagram = page.locator('#projects figure[aria-label="DevHub AI architecture"]');
+  await devhubDiagram.scrollIntoViewIfNeeded();
+  await expect(devhubDiagram).toBeVisible();
+  await expect(devhubDiagram).toContainText("Interactive architecture diagram");
+  await devhubDiagram.getByRole("button", { name: /Bounded AI drafting/ }).click();
+  await expect(devhubDiagram).toContainText("store=false");
+
+  for (const [slug, title] of [
+    ["sandy-mac-ai-assistant", "Sandy Mac AI Assistant architecture"],
+    ["physiomotion-ai", "PhysioMotion AI architecture"],
+    ["devhub-ai", "DevHub AI architecture"],
+  ] as const) {
+    await page.goto(`/projects/${slug}`);
+    const figure = page.locator(`figure[aria-label="${title}"]`);
+    await expect(figure).toBeVisible();
+    await expect(figure).toContainText("Interactive architecture diagram");
+    await expect(figure).toContainText("Conceptual architecture from the verified project description");
+  }
+
+  await page.goto("/projects/devhub-ai");
+  const devhubCaseFigure = page.locator('figure[aria-label="DevHub AI architecture"]');
+  await devhubCaseFigure.getByRole("button", { name: /PostgreSQL store/ }).click();
+  await expect(devhubCaseFigure).toContainText("verified reachable");
+});
+
+test("Sandy case study includes a synthetic command-trace simulator with no device execution", async ({ page }) => {
+  await page.goto("/projects/sandy-mac-ai-assistant");
+  const simulator = page.locator("div.glass").filter({ hasText: "Synthetic command-trace simulator" });
+  await expect(simulator.getByText("Synthetic command-trace simulator")).toBeVisible();
+  await expect(simulator.getByText("No device commands executed")).toBeVisible();
+  await expect(simulator).toContainText("never executes Mac commands");
+
+  await simulator.getByRole("button", { name: "Simulate: Run shell command" }).click();
+  await expect(simulator.getByText(/allowlist: refused/)).toBeVisible();
+  await expect(simulator.getByText(/simulated refusal/)).toBeVisible();
+
+  await simulator.getByRole("button", { name: "Simulate: Set volume to 40%" }).click();
+  await expect(simulator.getByText(/allowlist: approved/)).toBeVisible();
+  await expect(simulator.getByText(/simulated · no macOS command was sent/)).toBeVisible();
+  await expect(simulator).toContainText("Parser tests: 5/5 pass locally");
+});
+
+test("public GitHub activity section loads live data or an honest fallback", async ({ page }) => {
+  await page.goto("/");
+  const github = page.locator("#github");
+  await github.scrollIntoViewIfNeeded();
+  await expect(github.getByRole("heading", { name: "Public repository activity." })).toBeVisible();
+  await expect(github.locator('a[href="https://github.com/sandii087"]').first()).toBeVisible();
+  const repoLinks = github.locator('a[href^="https://github.com/sandii087/"]');
+  const unavailable = github.getByText(/GitHub metadata unavailable|GitHub rate limit reached|could not be loaded right now/);
+  await expect
+    .poll(async () => (await repoLinks.count()) > 0 || (await unavailable.count()) > 0, { timeout: 15000 })
+    .toBe(true);
+  const text = await github.innerText();
+  if (/Live public API/i.test(text)) expect(text).toMatch(/public repositories only/i);
 });

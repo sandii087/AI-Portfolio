@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
+  // Multi-step flows load several dev-compiled routes; allow cold dev servers to finish.
+  timeout: 60_000,
   testDir: "./tests/e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 const IMPACT = ["serious", "critical"] as const;
 
-for (const path of ["/", "/lab", "/projects/devhub-ai"]) {
+for (const path of ["/", "/lab", "/projects/devhub-ai", "/projects/sandy-mac-ai-assistant", "/recruiter"]) {
   test(`${path} has no serious or critical accessibility violations`, async ({ page }) => {
     await page.goto(path);
     const results = await new AxeBuilder({ page })
