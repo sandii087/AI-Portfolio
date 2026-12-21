@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { portfolio } from "@/content/portfolio";
 import { runCommand, suggestedQuestions } from "@/lib/assistant";
@@ -8,6 +8,7 @@ import { actionSummary, type PortfolioAction } from "@/lib/actions";
 import { dispatchPortfolioAction } from "@/lib/portfolio-controller";
 import SafeMarkdown from "@/components/SafeMarkdown";
 import NexaAvatar from "@/components/NexaAvatar";
+import { appendTranscript, collectSpeechResults, type SpeechResultLike } from "@/lib/voice";
 
 type ActivityEvent = {
   step: string;
@@ -37,13 +38,21 @@ type Message = {
   error?: boolean;
 };
 
+type SpeechRecognitionEventLike = {
+  results: ArrayLike<SpeechResultLike>;
+  resultIndex?: number;
+};
+
 type SpeechRecognitionLike = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  maxAlternatives?: number;
   start: () => void;
   stop: () => void;
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  abort?: () => void;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: ((event: { error?: string }) => void) | null;
   onend: (() => void) | null;
 };
@@ -115,6 +124,7 @@ export default function Assistant() {
   const [lastQuestion, setLastQuestion] = useState("");
   const [voiceOutput, setVoiceOutput] = useState(false);
   const [listening, setListening] = useState(false);
+  const [interimTranscript, setInterimTranscript] = useState("");
   const [voiceNotice, setVoiceNotice] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [shortcut, setShortcut] = useState("⌘K");
@@ -123,12 +133,35 @@ export default function Assistant() {
   const historyRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<AbortController | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const listeningRef = useRef(false);
+  const recognitionSessionRef = useRef(0);
   const idRef = useRef(0);
   const reducedMotion = useReducedMotion();
 
   const nextId = () => `m${++idRef.current}`;
 
+  const stopDictation = useCallback(() => {
+    recognitionSessionRef.current += 1;
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    listeningRef.current = false;
+    setListening(false);
+    setInterimTranscript("");
+    if (recognition) {
+      try {
+        recognition.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+  }, []);
+
   useEffect(() => setShortcut(isMac() ? "⌘K" : "Ctrl+K"), []);
+
+  // Closing the assistant always releases the microphone.
+  useEffect(() => {
+    if (!open) stopDictation();
+  }, [open, stopDictation]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -163,7 +196,18 @@ export default function Assistant() {
   useEffect(() => {
     return () => {
       controllerRef.current?.abort();
-      recognitionRef.current?.stop();
+      recognitionSessionRef.current += 1;
+      const recognition = recognitionRef.current;
+      recognitionRef.current = null;
+      listeningRef.current = false;
+      try {
+        recognition?.abort?.();
+      } catch {
+        /* already stopped */
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
     };
   }, []);
 
@@ -174,6 +218,8 @@ export default function Assistant() {
   function speak(text: string) {
     if (!voiceOutput) return;
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    // NEXA must never listen to its own voice.
+    stopDictation();
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(
@@ -187,6 +233,11 @@ export default function Assistant() {
     }
   }
 
+  function stopSpeaking() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+  }
+
   function toggleReadAloud() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       setVoiceNotice("Browser speech output is not supported in this browser.");
@@ -198,6 +249,7 @@ export default function Assistant() {
       window.speechSynthesis.cancel();
     } else {
       // Short spoken introduction so voice users hear the agent's identity.
+      stopDictation();
       try {
         window.speechSynthesis.cancel();
         const intro = new SpeechSynthesisUtterance(
@@ -213,7 +265,7 @@ export default function Assistant() {
     setVoiceNotice("");
   }
 
-  function toggleVoiceInput() {
+  function startDictation() {
     const speechWindow = window as SpeechWindow;
     const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!Recognition) {
@@ -222,69 +274,76 @@ export default function Assistant() {
       );
       return;
     }
-    if (listening) {
-      recognitionRef.current?.stop();
-      setListening(false);
+    // Exactly one recognition session at a time.
+    if (recognitionRef.current) {
+      stopDictation();
       return;
     }
-  const finalizedIndices = new Set<number>();
+    // Never listen while NEXA is speaking.
+    stopSpeaking();
+
+    const session = recognitionSessionRef.current + 1;
+    recognitionSessionRef.current = session;
+    const finalized = new Set<number>();
     try {
       const recognition = new Recognition();
       recognitionRef.current = recognition;
       recognition.lang = "en-US";
-      recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = () => {
+        if (recognitionSessionRef.current !== session) return;
+        listeningRef.current = true;
+        setListening(true);
+      };
       recognition.onresult = (event) => {
-        // $FlowFixMe[incompatible-types]
-        // Process results batch, handling final and interim separately
-        for (let i = 0; i < event.results.length; i++) {
-          const result: any = event.results[i];  // eslint-disable no-explicitany
-          const transcript = result[0]?.transcript ?? "";
-          const isFinal = result.isFinal;
-          if (isFinal) {
-            // Final result - commit only if not already finalized
-            if (!finalizedIndices.has(i)) {
-              finalizedIndices.add(i);
-              const finalTranscript = transcript.trim();
-              if (finalTranscript) {
-                setQuestion((prev) => (prev ? `${prev} ${finalTranscript}` : finalTranscript));
-              }
-            }
-          } else if (!finalizedIndices.has(i)) {
-            // Interim result - replace rather than append to avoid duplication
-            const interimTranscript = transcript.trim();
-            if (interimTranscript) {
-              setQuestion((prev) =>
-                prev
-                  ? prev.replace(
-                      new RegExp(`(^|\s)${interimTranscript.replace(/[.*+?^${}()|[\]\\]/g, "\$&")}(\s|$)`),
-                      `$1${interimTranscript}`
-                    )
-                  : interimTranscript
-              );
-            }
-          }
+        if (recognitionSessionRef.current !== session) return;
+        // Results are cumulative. Commit each final result exactly once and
+        // keep interim text as a preview so words are never duplicated.
+        const { finals, interim } = collectSpeechResults(event.results, finalized);
+        for (const transcript of finals) {
+          setQuestion((previous) => appendTranscript(previous, transcript));
         }
+        setInterimTranscript(interim);
       };
       recognition.onerror = (event) => {
+        if (recognitionSessionRef.current !== session) return;
         const code = event.error ?? "";
-        setVoiceNotice(
-          code === "not-allowed" || code === "service-not-allowed"
-            ? "Microphone permission was denied or the browser speech service is unavailable. Type your question instead."
-            : code === "no-speech"
-              ? "No speech was detected. Try again or type your question."
-              : "Browser voice input stopped unexpectedly. Type your question instead."
-        );
-        setListening(false);
+        if (code !== "aborted") {
+          setVoiceNotice(
+            code === "not-allowed" || code === "service-not-allowed"
+              ? "Microphone permission was denied or the browser speech service is unavailable. Type your question instead."
+              : code === "no-speech"
+                ? "No speech was detected. Try again or type your question."
+                : "Browser voice input stopped unexpectedly. Type your question instead."
+          );
+        }
+        stopDictation();
       };
-      recognition.onend = () => setListening(false);
+      recognition.onend = () => {
+        if (recognitionSessionRef.current !== session) return;
+        stopDictation();
+      };
       recognition.start();
+      listeningRef.current = true;
       setListening(true);
       setVoiceNotice("Listening… speak now. Browser speech input may send audio to your browser's speech service.");
     } catch {
-      setVoiceNotice("Voice input could not start. Type your question instead.");
-      setListening(false);
+      if (recognitionSessionRef.current === session) {
+        recognitionSessionRef.current += 1;
+        recognitionRef.current = null;
+        listeningRef.current = false;
+        setListening(false);
+        setInterimTranscript("");
+        setVoiceNotice("Voice input could not start. Type your question instead.");
+      }
     }
+  }
+
+  function toggleVoiceInput() {
+    if (listeningRef.current || recognitionRef.current) stopDictation();
+    else startDictation();
   }
 
   async function copyMessage(message: Message) {
@@ -300,6 +359,8 @@ export default function Assistant() {
   async function submit(raw: string, options: { echoUser?: boolean } = {}) {
     const trimmed = raw.trim();
     if (!trimmed || busy) return;
+    // The microphone stops before NEXA answers, so it never hears its own reply.
+    if (listeningRef.current || recognitionRef.current) stopDictation();
     const echoUser = options.echoUser ?? true;
     setQuestion("");
     setOpen(true);
@@ -710,6 +771,14 @@ export default function Assistant() {
                   Run
                 </button>
               </form>
+              {interimTranscript && (
+                <p
+                  aria-live="polite"
+                  className="mt-2 font-mono text-[10px] italic leading-4 text-emerald-200/60"
+                >
+                  {interimTranscript}…
+                </p>
+              )}
             </div>
           </motion.section>
         )}
