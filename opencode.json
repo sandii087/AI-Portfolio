@@ -1,0 +1,13 @@
+{
+  "mcp": {
+    "servers": {
+      "rival-account": {
+        "type": "remote",
+        "url": "https://cortexone-api.rival.io/api/v1/account/mcp",
+        "headers": {
+          "Authorization": "Bearer {env:RIVAL_PORTFOLIO_MCP_KEY}"
+        }
+      }
+    }
+  }
+}

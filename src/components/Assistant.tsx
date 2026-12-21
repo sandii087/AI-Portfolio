@@ -227,6 +227,7 @@ export default function Assistant() {
       setListening(false);
       return;
     }
+  const finalizedIndices = new Set<number>();
     try {
       const recognition = new Recognition();
       recognitionRef.current = recognition;
@@ -234,10 +235,36 @@ export default function Assistant() {
       recognition.continuous = false;
       recognition.interimResults = false;
       recognition.onresult = (event) => {
-        const transcript = Array.from({ length: event.results.length }, (_, i) => event.results[i][0]?.transcript ?? "")
-          .join(" ")
-          .trim();
-        if (transcript) setQuestion((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        // $FlowFixMe[incompatible-types]
+        // Process results batch, handling final and interim separately
+        for (let i = 0; i < event.results.length; i++) {
+          const result: any = event.results[i];  // eslint-disable no-explicitany
+          const transcript = result[0]?.transcript ?? "";
+          const isFinal = result.isFinal;
+          if (isFinal) {
+            // Final result - commit only if not already finalized
+            if (!finalizedIndices.has(i)) {
+              finalizedIndices.add(i);
+              const finalTranscript = transcript.trim();
+              if (finalTranscript) {
+                setQuestion((prev) => (prev ? `${prev} ${finalTranscript}` : finalTranscript));
+              }
+            }
+          } else if (!finalizedIndices.has(i)) {
+            // Interim result - replace rather than append to avoid duplication
+            const interimTranscript = transcript.trim();
+            if (interimTranscript) {
+              setQuestion((prev) =>
+                prev
+                  ? prev.replace(
+                      new RegExp(`(^|\s)${interimTranscript.replace(/[.*+?^${}()|[\]\\]/g, "\$&")}(\s|$)`),
+                      `$1${interimTranscript}`
+                    )
+                  : interimTranscript
+              );
+            }
+          }
+        }
       };
       recognition.onerror = (event) => {
         const code = event.error ?? "";
