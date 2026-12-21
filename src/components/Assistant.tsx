@@ -126,6 +126,10 @@ export default function Assistant() {
   const [listening, setListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
   const [voiceNotice, setVoiceNotice] = useState("");
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voiceName, setVoiceName] = useState("");
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [shortcut, setShortcut] = useState("⌘K");
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -135,6 +139,10 @@ export default function Assistant() {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const listeningRef = useRef(false);
   const recognitionSessionRef = useRef(0);
+  const voiceNameRef = useRef("");
+  const voiceOutputRef = useRef(false);
+  const speechQueueRef = useRef<string[]>([]);
+  const speechTokenRef = useRef(0);
   const idRef = useRef(0);
   const reducedMotion = useReducedMotion();
 
@@ -157,6 +165,39 @@ export default function Assistant() {
   }, []);
 
   useEffect(() => setShortcut(isMac() ? "⌘K" : "Ctrl+K"), []);
+
+  // Discover system voices; Chrome populates them asynchronously.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    setSpeechSupported(true);
+    const loadVoices = () => {
+      const available = window.speechSynthesis.getVoices();
+      if (available.length === 0) return;
+      setVoices(available);
+      setVoiceName((current) => {
+        if (current && available.some((voice) => voice.name === current)) return current;
+        let stored: string | null = null;
+        try {
+          stored = window.localStorage.getItem("nexa-voice");
+        } catch {
+          /* storage can be unavailable */
+        }
+        const storedVoice = stored ? available.find((voice) => voice.name === stored) : undefined;
+        return (storedVoice ?? pickBestVoice(available))?.name ?? current;
+      });
+    };
+    loadVoices();
+    window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    return () => window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
+  }, []);
+
+  useEffect(() => {
+    voiceNameRef.current = voiceName;
+  }, [voiceName]);
+
+  useEffect(() => {
+    voiceOutputRef.current = voiceOutput;
+  }, [voiceOutput]);
 
   // Closing the assistant always releases the microphone.
   useEffect(() => {
