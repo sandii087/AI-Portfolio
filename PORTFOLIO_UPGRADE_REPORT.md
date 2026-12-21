@@ -192,7 +192,7 @@ Branch `feat/agentic-portfolio-v3` from `c1c94db`:
 ## 21. Deployment URLs
 
 - Production (unchanged by this upgrade): https://sandeep-ai-portfolio.vercel.app
-- Preview: attempted on the existing Vercel project `ai-portfolio` (team `keeponn87-7349`) after pushing `feat/agentic-portfolio-v3`; the resulting preview URL is recorded in `PROJECT_STATUS.md`. **No production deployment was performed.** Promotion requires owner approval (§24).
+- Preview: **https://ai-portfolio-ot3lwosdq-keeponn87-7349.vercel.app** — deployed on the existing Vercel project `ai-portfolio` (team `keeponn87-7349`) from `feat/agentic-portfolio-v3`; no duplicate project was created. Verified in a real browser at 1440×900, 1024×768, 390×844 and 360×800 against the original production baseline: hero canvas frames change, sphere auto-rotates/drags/opens details, 0px overflow, no console errors. **No production deployment was performed.** Promotion requires owner approval (§24).
 
 ## 22. Actual API usage and costs
 
