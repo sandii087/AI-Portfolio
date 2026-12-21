@@ -116,7 +116,10 @@ export default function TechSphere3D({
                 }, 120);
               }}
             >
-              <span className="relative flex h-8 w-8 shrink-0 rounded-full bg-emerald-200/20 border border-emerald-200/30 flex-items-center justify-center me-2">
+              <span
+                className="relative flex h-8 w-8 shrink-0 rounded-full bg-emerald-200/20 border border-emerald-200/30 flex-items-center justify-center me-2"
+                style={{ background: palette.glass, borderColor: `${palette.accent}66` }}
+              >
                 <svg
                   className="h-4 w-4 text-emerald-300"
                   viewBox="0 0 24 24"
