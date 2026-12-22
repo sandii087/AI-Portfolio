@@ -108,41 +108,41 @@ body {
     0 44px 96px -56px rgba(16, 185, 129, 0.5);
 }
 
-.tech-chip {
-  --chip-accent: 167 243 208;
-  border: 1px solid rgba(255, 255, 255, 0.17);
+/* Technology globe: floating glass tiles and depth markers. */
+.tech-tile {
+  --tech-accent: #a7f3d0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: linear-gradient(
-    150deg,
-    rgba(255, 255, 255, 0.19),
-    rgba(255, 255, 255, 0.06) 44%,
+    145deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.05) 46%,
     rgba(255, 255, 255, 0.02)
   );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-    inset 0 0 16px rgba(var(--chip-accent), 0.08),
-    0 10px 24px -14px rgba(0, 0, 0, 0.95);
-  -webkit-backdrop-filter: blur(9px) saturate(150%);
-  backdrop-filter: blur(9px) saturate(150%);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  color: var(--tech-accent);
+  transition: opacity 0.25s ease, filter 0.25s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.tech-chip:hover {
-  border-color: rgba(167, 243, 208, 0.45);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-    inset 0 0 20px rgba(var(--chip-accent), 0.16),
-    0 12px 28px -12px rgba(0, 0, 0, 0.9);
-}
-.tech-chip:focus-visible {
+.tech-tile:hover,
+.tech-tile:focus-visible {
   outline: none;
-  border-color: rgba(167, 243, 208, 0.7);
+  border-color: rgba(167, 243, 208, 0.55);
   box-shadow:
-    0 0 0 2px rgba(6, 16, 12, 1),
-    0 0 0 3px rgba(167, 243, 208, 0.7);
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    0 0 0 1px rgba(167, 243, 208, 0.22),
+    0 10px 24px -12px rgba(0, 0, 0, 0.9);
+}
+.tech-marker {
+  will-change: transform, opacity;
 }
 @media (hover: none) {
-  .tech-chip {
+  .tech-tile {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

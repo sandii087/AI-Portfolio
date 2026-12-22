@@ -37,7 +37,7 @@ model timeout never loses completed work.
   chunking for pacing and intonation, neutral pitch.
 - Single utterance queue with token guard: no overlapping playback.
 
-## Phase 4 - Verification and deployment: DONE
+## Phase 4 - Verification and deployment: DONE (previous round)
 - Unit suite: 204 passed (13 files).
 - `npm run typecheck`: pass. `npm run lint`: pass (0 warnings/errors).
 - Production build (`npm run build`): pass.
@@ -49,4 +49,72 @@ model timeout never loses completed work.
   Verified `/`, `/recruiter`, `/lab`, `/projects/devhub-ai` all return 200.
 - Production alias (https://sandeep-ai-portfolio.vercel.app) still serves the
   previous production deployment; no promotion was performed.
+
+## Round 2 - professional technology globe redesign
+
+### Diagnosis of the previous sphere
+- Labels were full text chips pushed around by per-frame collision
+  resolution, so labels jumped between positions and the visible set churned.
+- Euler rotation with a sine wobble on pitch; no quaternion, no hover pause,
+  no selection hold, no category layout.
+- Flat disc with a CSS-only sphere; no real glass, no icons, 10px text.
+- All 44 labels competed for space at once, which caused crowding and
+  flickering at the silhouette.
+
+### New implementation
+- `src/components/TechSphere.tsx`: rigid Fibonacci coordinates rotated by a
+  single quaternion. Drag applies camera-space quaternion deltas with damped
+  inertia; auto-rotation is one revolution per 150s. Hover, keyboard focus,
+  selection and category focus pause rotation. Reduced motion disables
+  auto-rotation.
+- Deterministic visibility: depth cap, tile budget (8 desktop / 4 phone /
+  12 immersive), greedy non-overlapping rectangle selection with hysteresis
+  (`src/lib/sphere-layout.ts`, unit tested). Labels never move to resolve
+  collisions - they only fade, and a global gate sequences fade-out before
+  fade-in so two labels are never painted on top of each other.
+- Boundary protection validates the complete rendered rectangle (width,
+  height, padding, icon, safety factor) against the circular limit and
+  clamps fading tiles so no partially visible tile can cross the edge.
+- `src/components/TechGlobe.tsx`: React Three Fiber glass globe with a
+  physical transmission material, fresnel rim shader, internal wireframe
+  depth layer and lightformer environment; quality tiers for mobile, DPR
+  caps, viewport-gated frameloop, disposal on unmount.
+- Technology tiles use Simple Icons (CC0) and Lucide (ISC) via
+  `react-icons`, short names (`MCP`, `A2A`, `R3F`) with full accessible names,
+  and the details panel keeps complete names and verified usage.
+- Interactive explorer: right-side categories filter and gather the globe
+  into a stable sunflower constellation, per-tech focus, previous/next,
+  pause/play, reset, immersive view, accessible list view, keyboard and
+  touch support.
+- Preserved NEXA action bus (`focus_technology`, `rotate_technology_sphere`,
+  `reset_3d_view`, `control_3d_scene`), `data-focused`/`data-ai-rotation`
+  hooks, pause/resume control names and all existing assistant tests.
+
+### Verification
+- `npm run typecheck`: pass · `npm run lint`: pass (0 warnings).
+- Unit tests: **216 passed** (14 files), including 12 sphere-layout tests
+  (boundary rectangle, overlap, deterministic selection, slot assignment,
+  adaptive budget) and the voice tests.
+- Full Playwright regression (desktop + mobile, 2 workers): **87/90 passed**.
+  The 3 failures were 60 s timeouts under machine load (two assistant action
+  tests and the motion recording teardown); the two assistant tests passed
+  serially and the motion recording passed standalone. No functional
+  assertion failed.
+- Accessibility: axe scan of `/`, `/lab`, `/recruiter` and two case studies -
+  0 serious/critical violations on desktop and mobile.
+- Production build: pass.
+- Measured frame rate (headless Chrome, dev server): 54 FPS desktop /
+  60 FPS mobile; real hardware is expected to reach 60.
+- Visual: screenshots at 320/390/768/1024/1440/1920 sampled across a full
+  rotation, plus before/after captures in `docs/baseline` and `docs/after`;
+  motion recording at `docs/after/tech-sphere-motion.webm`.
+
+### Known limitations
+- Density is deliberately capped (8 desktop / 4 phone / 12 immersive), so
+  some technologies appear only as markers at any one angle; all 44 remain
+  reachable by rotation, category, list view and the right-side list.
+- The decorative WebGL glass falls back to a CSS sphere when WebGL is
+  unavailable; typography is always DOM-rendered and never distorted.
+- Auto-rotation starts enabled (pausable, 150 s per revolution) to preserve
+  existing behaviour and tests; hover, focus and selection pause it.
 

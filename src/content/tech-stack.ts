@@ -107,3 +107,31 @@ export function techsByCategory(): Record<Category, Tech[]> {
   for (const tech of TECHS) grouped[tech.category].push(tech);
   return grouped;
 }
+
+/**
+ * Compact labels for the globe tiles. Full names stay available in the
+ * details panel, the category list and each tile's accessible label.
+ */
+export const TECH_SHORT_NAMES: Record<string, string> = {
+  "Model Context Protocol (MCP)": "MCP",
+  "Agent2Agent (A2A)": "A2A",
+  "React Three Fiber": "R3F",
+  "Prompt Engineering": "Prompting",
+  "Agent Workflows": "Workflows",
+  "Tool Calling": "Tool use",
+  "AI Evaluation": "AI Eval",
+  "AI Agents": "Agents",
+  "REST APIs": "REST",
+  "GitHub Actions": "GH Actions",
+  "Tailwind CSS": "Tailwind",
+  "Framer Motion": "Motion",
+  "Unit Testing": "Unit tests",
+  "API Testing": "API tests",
+  "Quality Assurance": "QA",
+  "Responsive Design": "Responsive",
+  PostgreSQL: "Postgres",
+};
+
+export function shortNameFor(tech: Tech): string {
+  return TECH_SHORT_NAMES[tech.name] ?? tech.name;
+}
