@@ -14,6 +14,7 @@ const TESTING_TECHNOLOGIES = [
 
 type Audit = {
   visibleCount: number;
+  settledCount: number;
   names: string[];
   outside: string[];
   overlaps: string[];
@@ -68,6 +69,8 @@ async function audit(page: Page): Promise<Audit> {
     }
     return {
       visibleCount: rects.length,
+      // Fully faded-in tiles: the stable set, excluding crossfades.
+      settledCount: tiles.filter((tile) => Number(getComputedStyle(tile).opacity) > 0.9).length,
       names: rects.map((rect) => rect.name),
       outside,
       overlaps,
@@ -137,8 +140,8 @@ test("technology globe stays contained, readable and stable across viewports and
     expect(result.horizontalOverflow, `horizontal overflow at ${width}px`).toBe(0);
     expect(result.outside, `tiles outside the boundary at ${width}px`).toEqual([]);
     expect(result.overlaps, `overlapping tiles at ${width}px`).toEqual([]);
-    expect(result.visibleCount, `tile count at ${width}px`).toBeGreaterThanOrEqual(3);
-    expect(result.visibleCount, `tile count at ${width}px`).toBeLessThanOrEqual(
+    expect(result.settledCount, `tile count at ${width}px`).toBeGreaterThanOrEqual(3);
+    expect(result.settledCount, `tile count at ${width}px`).toBeLessThanOrEqual(
       width < 640 ? 5 : 8
     );
 
