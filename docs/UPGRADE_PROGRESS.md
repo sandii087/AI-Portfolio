@@ -108,6 +108,10 @@ model timeout never loses completed work.
 - Visual: screenshots at 320/390/768/1024/1440/1920 sampled across a full
   rotation, plus before/after captures in `docs/baseline` and `docs/after`;
   motion recording at `docs/after/tech-sphere-motion.webm`.
+- Vercel preview (Preview environment; production untouched):
+  **https://ai-portfolio-gk9c0rmwv-keeponn87-7349.vercel.app** - `/`,
+  `/recruiter`, `/lab` and `/projects/devhub-ai` return 200 and the deployed
+  HTML contains the new globe.
 
 ### Known limitations
 - Density is deliberately capped (8 desktop / 4 phone / 12 immersive), so
